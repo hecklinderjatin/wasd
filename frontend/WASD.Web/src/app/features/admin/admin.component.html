@@ -1,0 +1,123 @@
+<div class="container page">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin <span style="color:var(--role-admin)">Control Panel</span></h1>
+      <p class="page-subtitle">Manage user accounts, assign role permissions, lock bad actors, and monitor platform metrics.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PLATFORM METRICS DASHBOARD
+       ========================================================= -->
+  <section class="metrics-grid">
+    <div class="metric-card metric-card--highlight">
+      <span class="metric-label">Platform 30% Cut</span>
+      <span class="metric-value text-gold">{{ metrics.platformCut30Pct | currency }}</span>
+      <span class="metric-sub">From {{ metrics.totalGrossRevenue | currency }} Gross Sales</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-label">Publishers Net (70%)</span>
+      <span class="metric-value" style="color:var(--role-publisher)">{{ metrics.totalPublishersPayout | currency }}</span>
+      <span class="metric-sub">Total Payouts Distributed</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-label">Active Users</span>
+      <span class="metric-value">{{ metrics.totalActiveUsers | number }}</span>
+      <span class="metric-sub">{{ metrics.totalGamesPublished }} Games Cataloged</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-label">Moderation & Support</span>
+      <span class="metric-value" style="color:var(--role-mod)">{{ metrics.pendingModReviews }} Pending</span>
+      <span class="metric-sub">{{ metrics.openTicketsCount }} Open Support Ticket</span>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       USER MANAGEMENT DATA TABLE
+       ========================================================= -->
+  <section class="users-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">User Management</h2>
+        <p class="section-subtitle">Search, change user access tiers, or toggle account locks.</p>
+      </div>
+
+      <div class="search-filter-controls">
+        <input
+          type="text"
+          class="form-input search-input"
+          placeholder="Search by name, email, or ID..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)">
+
+        <select
+          class="form-select role-filter-select"
+          [ngModel]="roleFilter()"
+          (ngModelChange)="roleFilter.set($event)">
+          <option value="All">All Roles</option>
+          <option *ngFor="let r of availableRoles" [value]="r">{{ r }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Name & Email</th>
+            <th>Current Role</th>
+            <th>Account Status</th>
+            <th>Wallet Balance</th>
+            <th>Registered</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of filteredUsers()">
+            <td class="font-bold text-xs" style="color:var(--color-fg-subtle)">{{ u.id }}</td>
+            <td>
+              <div class="user-cell">
+                <span class="font-bold text-sm">{{ u.displayName }}</span>
+                <span class="text-xs text-muted">{{ u.email }}</span>
+              </div>
+            </td>
+            <td>
+              <select
+                class="role-dropdown"
+                [ngModel]="u.role"
+                (ngModelChange)="changeRole(u, $event)">
+                <option *ngFor="let r of availableRoles" [value]="r">{{ r }}</option>
+              </select>
+            </td>
+            <td>
+              <span class="badge" [class.badge-danger]="u.isLocked" [class.badge-success]="!u.isLocked">
+                {{ u.isLocked ? 'LOCKED' : 'ACTIVE' }}
+              </span>
+            </td>
+            <td class="font-bold text-gold">{{ u.walletBalance | currency }}</td>
+            <td class="text-xs text-muted">{{ u.registeredDate | date: 'dd MMM yyyy' }}</td>
+            <td>
+              <button
+                class="btn btn-sm"
+                [class.btn-danger]="!u.isLocked"
+                [class.btn-secondary]="u.isLocked"
+                (click)="toggleLock(u)">
+                {{ u.isLocked ? 'Unlock User' : 'Lock Account' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>

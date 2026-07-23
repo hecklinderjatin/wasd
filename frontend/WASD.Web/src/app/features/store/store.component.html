@@ -1,0 +1,414 @@
+<!-- ============================================================
+     STORE PAGE
+     ============================================================ -->
+
+<!-- Rating Confirmation Toast -->
+<div class="rating-toast" *ngIf="ratingToast()">
+  <span class="rating-toast-stars">&#9733;</span>
+  <span>{{ ratingToast() }}</span>
+</div>
+
+<!-- Cart toggle button (floating, right-aligned) -->
+<div class="cart-fab-wrapper">
+  <button class="cart-fab" (click)="toggleCart()">
+    CART
+    <span class="cart-fab-count" *ngIf="cart.count() > 0">{{ cart.count() }}</span>
+  </button>
+</div>
+
+<div class="container page">
+
+  <!-- =========================================================
+       HERO CAROUSEL
+       ========================================================= -->
+  <section class="hero-section" *ngIf="heroGame()">
+    <div class="hero-banner" [style.background]="heroGame().coverColor">
+      <div class="hero-content">
+        <div class="hero-tags">
+          <span class="hero-genre">{{ heroGame().genre }}</span>
+          <span class="hero-tag" *ngFor="let tag of heroGame().tags">{{ tag }}</span>
+        </div>
+        <h1 class="hero-title">{{ heroGame().title }}</h1>
+        <p class="hero-desc">{{ heroGame().description }}</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" (click)="openDetail(heroGame())">View Game</button>
+
+          <!-- Already Owned -->
+          <span class="badge-owned" *ngIf="isOwned(heroGame().id)">[ALREADY OWNED]</span>
+
+          <!-- Not owned: show Add to Cart + Buy Now -->
+          <ng-container *ngIf="!isOwned(heroGame().id)">
+            <button
+              class="btn btn-secondary"
+              (click)="addToCart(heroGame())"
+              [disabled]="cart.contains(heroGame().id)">
+              {{ cart.contains(heroGame().id) ? 'In Cart' : 'Add to Cart' }}
+            </button>
+            <button
+              class="btn btn-buy-now"
+              (click)="buyNow(heroGame())">
+              Buy Now &bull; &#8377;{{ heroGame().price | number:'1.2-2' }}
+            </button>
+          </ng-container>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <button class="hero-arrow" (click)="prevHero()">&#8249;</button>
+        <div class="hero-dots">
+          <span
+            class="hero-dot"
+            *ngFor="let g of featured(); let i = index"
+            [class.hero-dot--active]="heroIndex() === i"
+            (click)="heroIndex.set(i)">
+          </span>
+        </div>
+        <button class="hero-arrow" (click)="nextHero()">&#8250;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CATEGORY FILTER
+       ========================================================= -->
+  <section class="filter-section">
+    <!-- Row 1: Title + Game Count + Active Query Badge -->
+    <div class="section-header">
+      <div class="section-header-left">
+        <h2 class="section-title">Browse Games</h2>
+        <span class="game-count">{{ filteredGames().length }} titles</span>
+        <span class="search-active-badge" *ngIf="searchQuery()">
+          "{{ searchQuery() }}" <button class="badge-clear" (click)="clearSearch()">&#10005;</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Row 2: Genre Pills + Filters -->
+    <div class="filter-controls-row">
+
+      <!-- Genre Pills -->
+      <div class="filter-tabs">
+        <button
+          *ngFor="let genre of genres()"
+          class="filter-tab"
+          [class.filter-tab--active]="selectedGenre() === genre"
+          (click)="setGenre(genre)">
+          {{ genre }}
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <span class="filter-divider">|</span>
+
+      <!-- Sort By -->
+      <div class="filter-group">
+        <label class="filter-label">SORT</label>
+        <select class="filter-select" [ngModel]="sortBy()" (ngModelChange)="storeSearch.sort.set($event)" name="sort">
+          <option value="default">Default</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="name-asc">A → Z</option>
+        </select>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-group">
+        <label class="filter-label">PRICE</label>
+        <select class="filter-select" [ngModel]="priceRange()" (ngModelChange)="storeSearch.price.set($event)" name="price">
+          <option value="all">All Prices</option>
+          <option value="free">Free</option>
+          <option value="under15">Under ₹15</option>
+          <option value="under30">Under ₹30</option>
+          <option value="over30">₹30+</option>
+        </select>
+      </div>
+
+      <!-- Min Rating -->
+      <div class="filter-group">
+        <label class="filter-label">MIN RATING</label>
+        <select class="filter-select" [ngModel]="minRating()" (ngModelChange)="storeSearch.minRating.set(+$event)" name="rating">
+          <option value="0">Any Rating</option>
+          <option value="3">3&#9733;+</option>
+          <option value="4">4&#9733;+</option>
+          <option value="4.5">4.5&#9733;+</option>
+        </select>
+      </div>
+
+      <!-- Clear All Filters -->
+      <button class="btn-clear-filters" *ngIf="searchQuery() || sortBy() !== 'default' || priceRange() !== 'all' || minRating() > 0" (click)="clearSearch()">
+        &#10005; CLEAR ALL
+      </button>
+    </div>
+
+    <!-- No Results State -->
+    <div class="search-no-results" *ngIf="filteredGames().length === 0">
+      <span class="no-results-icon">&#128269;</span>
+      <p>No games match your current filters.</p>
+      <button class="btn btn-secondary btn-sm" (click)="clearSearch()">Clear All Filters</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       GAME GRID
+       ========================================================= -->
+  <section class="game-grid">
+    <div
+      class="game-card"
+      *ngFor="let game of filteredGames()"
+      (click)="openDetail(game)">
+
+      <!-- Cover art (gradient placeholder) -->
+      <div class="game-cover" [style.background]="game.coverColor">
+        <span class="game-cover-genre">{{ game.genre }}</span>
+      </div>
+
+      <!-- Card body -->
+      <div class="game-body">
+        <div class="game-meta">
+          <span class="game-publisher">{{ game.publisher }}</span>
+          <span class="game-year">{{ game.releaseYear }}</span>
+        </div>
+        <h3 class="game-title">{{ game.title }}</h3>
+
+        <!-- Star rating display -->
+        <div class="star-row">
+          <span
+            *ngFor="let star of starsArray(5)"
+            class="star"
+            [class.star--full]="isFull(star, game.rating)"
+            [class.star--half]="isHalf(star, game.rating)">
+            &#9733;
+          </span>
+          <span class="star-count">({{ game.ratingCount | number }})</span>
+        </div>
+
+        <div class="game-tags">
+          <span class="game-tag-chip" *ngFor="let tag of game.tags">{{ tag }}</span>
+        </div>
+      </div>
+
+      <!-- Card footer -->
+      <div class="game-footer">
+        <span class="game-price">&#8377;{{ game.price | number:'1.2-2' }}</span>
+
+        <!-- Already Owned badge -->
+        <span class="badge-owned-sm" *ngIf="isOwned(game.id)">[OWNED]</span>
+
+        <!-- Not owned: Add to Cart + Buy Now -->
+        <ng-container *ngIf="!isOwned(game.id)">
+          <button
+            class="btn btn-sm btn-primary"
+            (click)="addToCart(game, $event)"
+            [class.btn-added]="cart.contains(game.id)">
+            {{ cart.contains(game.id) ? 'In Cart' : 'Add' }}
+          </button>
+          <button
+            class="btn btn-sm btn-buy-now"
+            (click)="buyNow(game, $event)">
+            Buy
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     GAME DETAIL MODAL
+     ============================================================ -->
+<div class="modal-backdrop" *ngIf="detailGame()" (click)="closeDetail()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-cover" [style.background]="detailGame()!.coverColor"></div>
+
+    <div class="modal-body">
+      <button class="modal-close" (click)="closeDetail()">&#10005;</button>
+
+      <div class="modal-meta">
+        <span class="hero-genre">{{ detailGame()!.genre }}</span>
+        <span class="game-year">{{ detailGame()!.releaseYear }}</span>
+      </div>
+
+      <h2 class="modal-title">{{ detailGame()!.title }}</h2>
+      <p class="modal-publisher">by {{ detailGame()!.publisher }}</p>
+      <p class="modal-desc">{{ detailGame()!.description }}</p>
+
+      <!-- Community rating -->
+      <div class="modal-rating-row">
+        <span class="modal-rating-label">Community Rating</span>
+        <div class="star-row">
+          <span
+            *ngFor="let star of starsArray(5)"
+            class="star star--lg"
+            [class.star--full]="isFull(star, detailGame()!.rating)"
+            [class.star--half]="isHalf(star, detailGame()!.rating)">
+            &#9733;
+          </span>
+          <span class="star-count">{{ detailGame()!.rating }} / 5 &bull; {{ detailGame()!.ratingCount | number }} reviews</span>
+        </div>
+      </div>
+
+      <!-- User rating -->
+      <div class="modal-rating-row">
+        <span class="modal-rating-label">Your Rating</span>
+        <div class="star-row">
+          <span
+            *ngFor="let star of starsArray(5)"
+            class="star star--lg star--interactive"
+            [class.star--full]="star <= userRating(detailGame()!.id)"
+            (click)="rate(detailGame()!, star)">
+            &#9733;
+          </span>
+          <span class="star-count" *ngIf="userRating(detailGame()!.id) > 0">
+            You rated {{ userRating(detailGame()!.id) }}/5
+          </span>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="game-tags modal-tags">
+        <span class="game-tag-chip" *ngFor="let tag of detailGame()!.tags">{{ tag }}</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <span class="modal-price">&#8377;{{ detailGame()!.price | number:'1.2-2' }}</span>
+
+        <!-- Report / Raise Complaint for this game -->
+        <button class="btn btn-ghost" (click)="reportGame(detailGame()!)" title="Report an issue or request a refund for this title">
+          &#9888; Raise Complaint
+        </button>
+
+        <!-- Already Owned state -->
+        <ng-container *ngIf="isOwned(detailGame()!.id)">
+          <span class="badge-owned">[ALREADY OWNED]</span>
+          <button class="btn btn-secondary" (click)="closeDetail()">Close</button>
+        </ng-container>
+
+        <!-- Not yet owned -->
+        <ng-container *ngIf="!isOwned(detailGame()!.id)">
+          <button
+            class="btn btn-secondary"
+            (click)="addToCart(detailGame()!)"
+            [disabled]="cart.contains(detailGame()!.id)">
+            {{ cart.contains(detailGame()!.id) ? 'In Cart' : 'Add to Cart' }}
+          </button>
+          <button
+            class="btn btn-buy-now"
+            (click)="buyNow(detailGame()!)">
+            Buy Now &bull; &#8377;{{ detailGame()!.price | number:'1.2-2' }}
+          </button>
+          <button class="btn btn-ghost" (click)="closeDetail()">Close</button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CART DRAWER
+     ============================================================ -->
+<div class="cart-overlay" [class.cart-overlay--open]="cartOpen()" (click)="closeCart()"></div>
+<aside class="cart-drawer" [class.cart-drawer--open]="cartOpen()">
+
+  <div class="cart-header">
+    <h2 class="cart-title">Cart <span *ngIf="cart.count() > 0">({{ cart.count() }})</span></h2>
+    <button class="modal-close" (click)="closeCart()">&#10005;</button>
+  </div>
+
+  <!-- Empty state -->
+  <div class="cart-empty" *ngIf="cart.count() === 0 && !checkoutDone()">
+    <p>Your cart is empty.</p>
+    <p class="text-muted text-sm">Browse the store and add some games.</p>
+  </div>
+
+  <!-- Checkout success -->
+  <div class="cart-success" *ngIf="checkoutDone()">
+    <span class="success-icon">&#10003;</span>
+    <strong>Order placed!</strong>
+    <span>Games have been added to your library.</span>
+  </div>
+
+  <!-- Cart items -->
+  <div class="cart-items" *ngIf="!checkoutDone()">
+    <div class="cart-item" *ngFor="let item of cart.items()">
+      <div class="cart-item-cover" [style.background]="item.game.coverColor"></div>
+      <div class="cart-item-info">
+        <span class="cart-item-title">{{ item.game.title }}</span>
+        <span class="cart-item-pub">{{ item.game.publisher }}</span>
+      </div>
+      <span class="cart-item-price">&#8377;{{ item.game.price | number:'1.2-2' }}</span>
+      <button class="cart-item-remove" (click)="removeFromCart(item.game.id)">&#10005;</button>
+    </div>
+  </div>
+
+  <!-- Cart footer -->
+  <div class="cart-footer" *ngIf="cart.count() > 0 && !checkoutDone()">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <strong>&#8377;{{ cart.subtotal() | number:'1.2-2' }}</strong>
+    </div>
+    <button class="btn btn-primary" style="width:100%" (click)="checkout()">
+      Checkout
+    </button>
+  </div>
+
+</aside>
+
+<!-- ============================================================
+     BUY NOW — CONFIRMATION MODAL
+     ============================================================ -->
+<div class="buynow-backdrop" *ngIf="buyNowGame()" (click)="!buyNowPending() && !buyNowSuccess() && cancelBuyNow()">
+  <div class="buynow-modal" (click)="$event.stopPropagation()">
+
+    <!-- SUCCESS STATE -->
+    <div class="buynow-success" *ngIf="buyNowSuccess()">
+      <div class="buynow-success-icon">&#10003;</div>
+      <h2 class="buynow-success-title">Purchase Complete!</h2>
+      <p class="buynow-success-sub">
+        <strong>{{ buyNowGame()?.title }}</strong> has been added to your library.
+      </p>
+      <p class="buynow-success-hint">Closing automatically…</p>
+    </div>
+
+    <!-- CONFIRMATION STATE -->
+    <ng-container *ngIf="!buyNowSuccess()">
+      <!-- Cover strip -->
+      <div class="buynow-cover" [style.background]="buyNowGame()!.coverColor"></div>
+
+      <div class="buynow-body">
+        <div class="buynow-badge">Instant Purchase</div>
+        <h2 class="buynow-title">{{ buyNowGame()!.title }}</h2>
+        <p class="buynow-publisher">by {{ buyNowGame()!.publisher }}</p>
+
+        <div class="buynow-price-row">
+          <span class="buynow-price">&#8377;{{ buyNowGame()!.price | number:'1.2-2' }}</span>
+          <span class="buynow-price-label">one-time payment</span>
+        </div>
+
+        <p class="buynow-info">
+          You're about to purchase this game immediately.
+          It will be added to your library right away.
+        </p>
+
+        <div class="buynow-actions">
+          <button
+            class="btn btn-ghost"
+            (click)="cancelBuyNow()"
+            [disabled]="buyNowPending()">
+            Cancel
+          </button>
+          <button
+            class="btn btn-buy-now buynow-confirm-btn"
+            (click)="confirmBuyNow()"
+            [disabled]="buyNowPending()">
+            <span *ngIf="!buyNowPending()">&#10003; Confirm Purchase</span>
+            <span *ngIf="buyNowPending()" class="buynow-spinner">Processing…</span>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

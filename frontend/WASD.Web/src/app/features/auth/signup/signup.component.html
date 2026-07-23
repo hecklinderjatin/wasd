@@ -1,0 +1,194 @@
+<div class="auth-container">
+  <div class="auth-card" [attr.data-role]="activeRole()">
+    
+    <div class="auth-header">
+      <div class="header-top">
+        <span class="auth-badge">[REGISTER]</span>
+        <span class="role-indicator" [class]="'role-tag-' + activeRole().toLowerCase()">
+          {{ activeRole().toUpperCase() }} REGISTRATION
+        </span>
+      </div>
+      <h1 class="auth-title">JOIN WASD STORE</h1>
+      <p class="auth-subtitle">Select your account role and create your WASD identity</p>
+    </div>
+
+    <!-- 5-Role Tab Switcher -->
+    <div class="role-tabs">
+      <button
+        type="button"
+        class="role-tab"
+        [class.role-tab--active]="activeRole() === 'User'"
+        (click)="setRole('User')">
+        [GAMER]
+      </button>
+      <button
+        type="button"
+        class="role-tab"
+        [class.role-tab--active]="activeRole() === 'Publisher'"
+        (click)="setRole('Publisher')">
+        [PUBLISHER]
+      </button>
+      <button
+        type="button"
+        class="role-tab"
+        [class.role-tab--active]="activeRole() === 'Mod'"
+        (click)="setRole('Mod')">
+        [MOD]
+      </button>
+      <button
+        type="button"
+        class="role-tab"
+        [class.role-tab--active]="activeRole() === 'CustomerCare'"
+        (click)="setRole('CustomerCare')">
+        [SUPPORT]
+      </button>
+      <button
+        type="button"
+        class="role-tab"
+        [class.role-tab--active]="activeRole() === 'Admin'"
+        (click)="setRole('Admin')">
+        [ADMIN]
+      </button>
+    </div>
+
+    <!-- Role Highlight Banner -->
+    <div class="role-banner" [ngSwitch]="activeRole()">
+      <div *ngSwitchCase="'User'" class="banner-content banner-user">
+        <span class="banner-badge">₹100.00 BONUS</span>
+        <span>Includes ₹100 initial wallet balance credit for purchasing games.</span>
+      </div>
+      <div *ngSwitchCase="'Publisher'" class="banner-content banner-publisher">
+        <span class="banner-badge">STUDIO SUITE</span>
+        <span>Access developer submission workflow, analytics & revenue reports.</span>
+      </div>
+      <div *ngSwitchCase="'Mod'" class="banner-content banner-mod">
+        <span class="banner-badge">MOD DESK</span>
+        <span>Moderate pending game submissions, content safety & reviews.</span>
+      </div>
+      <div *ngSwitchCase="'CustomerCare'" class="banner-content banner-support">
+        <span class="banner-badge">HELP DESK</span>
+        <span>Manage gamer tickets, issue refunds & customer support.</span>
+      </div>
+      <div *ngSwitchCase="'Admin'" class="banner-content banner-admin">
+        <span class="banner-badge">SYSTEM CONTROL</span>
+        <span>Full administrative access to manage roles, users & platform stats.</span>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="alert alert-danger" *ngIf="errorMessage()">
+      <span class="alert-tag">[ERROR]</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+
+    <!-- Registration Form -->
+    <form (ngSubmit)="onSubmit()" class="auth-form">
+
+      <!-- Dynamic Name Field -->
+      <div class="form-group" *ngIf="activeRole() !== 'Publisher'">
+        <label class="form-label" for="fullName">FULL NAME</label>
+        <input
+          id="fullName"
+          type="text"
+          class="input"
+          [ngModel]="fullName()"
+          (ngModelChange)="fullName.set($event)"
+          name="fullName"
+          placeholder="e.g. Alex Mercer"
+          required
+        />
+      </div>
+
+      <!-- Studio Name Field (Publisher Only) -->
+      <div class="form-group" *ngIf="activeRole() === 'Publisher'">
+        <label class="form-label" for="studioName">STUDIO / COMPANY NAME</label>
+        <input
+          id="studioName"
+          type="text"
+          class="input"
+          [ngModel]="studioName()"
+          (ngModelChange)="studioName.set($event)"
+          name="studioName"
+          placeholder="e.g. Cyberpunk Interactive"
+          required
+        />
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label class="form-label" for="email">EMAIL ADDRESS</label>
+        <input
+          id="email"
+          type="email"
+          class="input"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="email"
+          [placeholder]="activeRole().toLowerCase() + '@wasd.gg'"
+          required
+        />
+      </div>
+
+      <!-- Password Fields -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="password">PASSWORD</label>
+          <input
+            id="password"
+            type="password"
+            class="input"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="password"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">CONFIRM</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            class="input"
+            [ngModel]="confirmPassword()"
+            (ngModelChange)="confirmPassword.set($event)"
+            name="confirmPassword"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Security Key Field (For Staff / Admin roles) -->
+      <div class="form-group" *ngIf="activeRole() === 'Mod' || activeRole() === 'CustomerCare' || activeRole() === 'Admin'">
+        <div class="label-with-hint">
+          <label class="form-label" for="securityKey">STAFF SECURITY ACCESS KEY</label>
+          <span class="hint-text">(Use WASD2026 or role key)</span>
+        </div>
+        <input
+          id="securityKey"
+          type="password"
+          class="input"
+          [ngModel]="securityKey()"
+          (ngModelChange)="securityKey.set($event)"
+          name="securityKey"
+          placeholder="Enter staff security key..."
+          required
+        />
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading()">
+        {{ isLoading() ? 'REGISTERING ACCOUNT...' : 'CREATE ' + activeRole().toUpperCase() + ' ACCOUNT' }}
+      </button>
+
+    </form>
+
+    <!-- Footer -->
+    <div class="auth-footer">
+      <span>Already have an account?</span>
+      <a routerLink="/login" class="auth-link">SIGN IN TO WASD</a>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,718 @@
+<!-- ============================================================
+     ROLE-TAILORED PROFILE PAGE
+     ============================================================ -->
+<div class="container page" [attr.data-role]="auth.currentRole()">
+
+  <!-- =========================================================
+       PROFILE HEADER BANNER / GAMER CARD
+       ========================================================= -->
+  <section class="profile-header">
+    <div class="profile-banner-bg" [attr.data-role]="auth.currentRole()"></div>
+
+    <div class="profile-header-content">
+      <!-- Avatar with quick-edit badge -->
+      <div class="profile-avatar-wrapper" (click)="selectTab('avatar')" title="Click to change avatar">
+        <img [src]="avatarUrl" [alt]="displayName" class="profile-avatar-img" />
+        <div class="avatar-edit-overlay">
+          <span>EDIT</span>
+        </div>
+      </div>
+
+      <!-- User Information Summary -->
+      <div class="profile-user-info">
+        <div class="profile-name-row">
+          <h1 class="profile-display-name">{{ displayName }}</h1>
+          <span class="profile-handle">&#64;{{ username }}</span>
+          <span class="role-badge" [attr.data-role]="auth.currentRole()">
+            {{ auth.currentUser().roleCode }} {{ auth.currentRole() }}
+          </span>
+        </div>
+
+        <p class="profile-bio">{{ bio || 'No bio set yet. Add one in your settings below!' }}</p>
+
+        <!-- Role-Tailored Header Metrics -->
+        <div class="profile-meta-pills">
+
+          <!-- USER (GAMER) METRICS -->
+          <ng-container *ngIf="auth.currentRole() === 'User'">
+            <div class="meta-pill">
+              <span class="meta-label">PLAYER LEVEL</span>
+              <span class="meta-value text-gold">LVL {{ auth.currentUser().playerLevel || 28 }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">GAMES OWNED</span>
+              <span class="meta-value">{{ auth.currentUser().gamesOwnedCount || 14 }} Titles</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">PLAYTIME</span>
+              <span class="meta-value">{{ auth.currentUser().playtimeHours || 342 }} hrs</span>
+            </div>
+            <div class="meta-pill meta-pill-wallet" (click)="openRechargeModal()" title="Click to recharge wallet balance">
+              <span class="meta-label">WALLET BALANCE</span>
+              <span class="meta-value text-green">&#8377;{{ auth.walletBalance() | number:'1.2-2' }} &bull; <span class="recharge-link">&#43; TOP-UP</span></span>
+            </div>
+          </ng-container>
+
+          <!-- PUBLISHER METRICS -->
+          <ng-container *ngIf="auth.currentRole() === 'Publisher'">
+            <div class="meta-pill">
+              <span class="meta-label">STUDIO NAME</span>
+              <span class="meta-value text-violet">{{ auth.currentUser().studioName || 'Studio Alpha Games' }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">PUBLISHED TITLES</span>
+              <span class="meta-value">{{ auth.currentUser().publishedCount || 6 }} Games</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">TOTAL REVENUE</span>
+              <span class="meta-value text-green">₹{{ (auth.currentUser().totalRevenue || 48920).toLocaleString('en-IN') }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">PUBLISHER FEE</span>
+              <span class="meta-value text-green">&#10003; PAID</span>
+            </div>
+          </ng-container>
+
+          <!-- MOD METRICS -->
+          <ng-container *ngIf="auth.currentRole() === 'Mod'">
+            <div class="meta-pill">
+              <span class="meta-label">MOD CLEARANCE</span>
+              <span class="meta-value text-purple">{{ auth.currentUser().modClearance || 'Senior Mod (Tier 3)' }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">REVIEWS MODERATED</span>
+              <span class="meta-value">{{ auth.currentUser().moderatedCount || 412 }} Items</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">REPUTATION SCORE</span>
+              <span class="meta-value text-green">{{ auth.currentUser().reputationScore || 99.4 }}%</span>
+            </div>
+          </ng-container>
+
+          <!-- CUSTOMER CARE METRICS -->
+          <ng-container *ngIf="auth.currentRole() === 'CustomerCare'">
+            <div class="meta-pill">
+              <span class="meta-label">AGENT ID</span>
+              <span class="meta-value text-emerald">{{ auth.currentUser().agentId || 'CC-AGENT-09' }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">RESOLVED TICKETS</span>
+              <span class="meta-value">{{ auth.currentUser().resolvedTicketsCount || 854 }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">CSAT RATING</span>
+              <span class="meta-value text-gold">&#9733; {{ auth.currentUser().csatRating || 4.9 }} / 5.0</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">SHIFT STATUS</span>
+              <span class="meta-value text-green">&#9679; {{ shiftStatus }}</span>
+            </div>
+          </ng-container>
+
+          <!-- ADMIN METRICS -->
+          <ng-container *ngIf="auth.currentRole() === 'Admin'">
+            <div class="meta-pill">
+              <span class="meta-label">ROOT AUTHORITY</span>
+              <span class="meta-value text-red">{{ auth.currentUser().rootClearance || 'Level 5 (Master Root)' }}</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">SYSTEM HEALTH</span>
+              <span class="meta-value text-green">{{ auth.currentUser().systemHealthIndex || 99.9 }}% Operational</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">SECURITY AUDIT KEY</span>
+              <span class="meta-value font-mono">{{ auth.currentUser().auditKey || 'SEC-ADMIN-990' }}</span>
+            </div>
+          </ng-container>
+
+        </div>
+
+        <!-- Quick Access Actions -->
+        <div class="profile-quick-actions" style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm btn-recharge" (click)="openRechargeModal()">
+            &#128179; RECHARGE WALLET (TOP-UP)
+          </button>
+          <a routerLink="/support/my-tickets" class="btn btn-secondary btn-sm" title="View all your past raised complaints and track active tickets">
+            &#9888; View My Complaints & Support Tickets
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Toast Banner -->
+  <div class="toast-success" *ngIf="saveMessage()">
+    <span class="toast-icon">&#10003;</span>
+    <span>{{ saveMessage() }}</span>
+  </div>
+
+  <!-- =========================================================
+       NAVIGATION TABS
+       ========================================================= -->
+  <div class="profile-tabs">
+    <button
+      class="profile-tab-btn"
+      [class.profile-tab-btn--active]="activeTab() === 'personal'"
+      (click)="selectTab('personal')">
+      PERSONAL DETAILS
+    </button>
+
+    <!-- Role-Specific Tab Button -->
+    <button
+      class="profile-tab-btn role-tab-btn"
+      [class.profile-tab-btn--active]="activeTab() === 'roleTab'"
+      (click)="selectTab('roleTab')">
+      <span *ngIf="auth.currentRole() === 'User'">GAMING STATS & ACTIVITY</span>
+      <span *ngIf="auth.currentRole() === 'Publisher'">STUDIO CREDENTIALS & BILLING</span>
+      <span *ngIf="auth.currentRole() === 'Mod'">MODERATION METRICS & DUTIES</span>
+      <span *ngIf="auth.currentRole() === 'CustomerCare'">SUPPORT DESK & SHIFT</span>
+      <span *ngIf="auth.currentRole() === 'Admin'">SYSTEM CLEARANCE & PRIVILEGES</span>
+    </button>
+
+    <button
+      class="profile-tab-btn"
+      [class.profile-tab-btn--active]="activeTab() === 'avatar'"
+      (click)="selectTab('avatar')">
+      AVATAR & MEDIA
+    </button>
+
+    <button
+      class="profile-tab-btn"
+      [class.profile-tab-btn--active]="activeTab() === 'security'"
+      (click)="selectTab('security')">
+      SECURITY & PASSWORD
+    </button>
+
+    <button
+      class="profile-tab-btn"
+      [class.profile-tab-btn--active]="activeTab() === 'preferences'"
+      (click)="selectTab('preferences')">
+      PREFERENCES
+    </button>
+  </div>
+
+  <!-- =========================================================
+       TAB 1: PERSONAL DETAILS
+       ========================================================= -->
+  <section class="profile-card" *ngIf="activeTab() === 'personal'">
+    <h2 class="card-title">Personal Details</h2>
+    <p class="card-subtitle">Manage your public gamer tag, age, gender, and personal information.</p>
+
+    <div class="error-alert" *ngIf="saveError()">
+      &#9888; {{ saveError() }}
+    </div>
+
+    <form (ngSubmit)="savePersonalProfile()" class="profile-form">
+      <div class="form-grid">
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label" for="profile-username">Username (Gamer Tag)</label>
+          <div class="input-with-prefix">
+            <span class="prefix">&#64;</span>
+            <input
+              id="profile-username"
+              type="text"
+              class="form-control"
+              [(ngModel)]="username"
+              name="username"
+              placeholder="e.g. wasd_legend"
+              required />
+          </div>
+          <span class="form-hint">Used for friend requests, leaderboards, and reviews.</span>
+        </div>
+
+        <!-- Display Name -->
+        <div class="form-group">
+          <label class="form-label" for="profile-displayName">Display Name</label>
+          <input
+            id="profile-displayName"
+            type="text"
+            class="form-control"
+            [(ngModel)]="displayName"
+            name="displayName"
+            placeholder="e.g. Alex Mercer"
+            required />
+          <span class="form-hint">Your full name or public moniker.</span>
+        </div>
+
+        <!-- Age -->
+        <div class="form-group">
+          <label class="form-label" for="profile-age">Age</label>
+          <input
+            id="profile-age"
+            type="number"
+            min="13"
+            max="120"
+            class="form-control"
+            [(ngModel)]="age"
+            name="age"
+            placeholder="e.g. 24" />
+          <span class="form-hint">Required for age-restricted mature game titles.</span>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label class="form-label" for="profile-gender">Gender</label>
+          <select id="profile-gender" class="form-control" [(ngModel)]="gender" name="gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-Binary">Non-Binary</option>
+            <option value="Other">Other</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+
+        <!-- Favorite Genre -->
+        <div class="form-group">
+          <label class="form-label" for="profile-favoriteGenre">Favorite Gaming Genre</label>
+          <select id="profile-favoriteGenre" class="form-control" [(ngModel)]="favoriteGenre" name="favoriteGenre">
+            <option value="Action Roguelike">Action Roguelike</option>
+            <option value="RPG / Sci-Fi">RPG / Sci-Fi</option>
+            <option value="FPS / Competitive">FPS / Competitive</option>
+            <option value="Strategy / Simulation">Strategy / Simulation</option>
+            <option value="Co-op / Multiplayer">Co-op / Multiplayer</option>
+            <option value="Indie / Puzzle">Indie / Puzzle</option>
+          </select>
+        </div>
+
+        <!-- Email (Read-Only) -->
+        <div class="form-group">
+          <label class="form-label" for="profile-email">Account Email</label>
+          <div class="input-with-badge">
+            <input id="profile-email" type="email" class="form-control" [value]="email" disabled />
+            <span class="verified-badge">&#10003; VERIFIED</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bio / Tagline -->
+      <div class="form-group full-width">
+        <label class="form-label" for="profile-bio">Gamer Bio / Tagline</label>
+        <textarea
+          id="profile-bio"
+          rows="3"
+          class="form-control"
+          [(ngModel)]="bio"
+          name="bio"
+          placeholder="Tell other gamers about your favorite titles, setup, or gaming style..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">SAVE PROFILE CHANGES</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- =========================================================
+       TAB 2: UNIQUE ROLE-SPECIFIC TAB
+       ========================================================= -->
+  <section class="profile-card" *ngIf="activeTab() === 'roleTab'">
+
+    <!-- USER ROLE TAB -->
+    <ng-container *ngIf="auth.currentRole() === 'User'">
+      <h2 class="card-title">Gaming Stats & Activity</h2>
+      <p class="card-subtitle">Your personal gaming achievements, level progress, and play history on WASD Store.</p>
+
+      <div class="role-grid">
+        <div class="stat-box">
+          <span class="stat-box-title">Player Level</span>
+          <div class="level-progress">
+            <span class="level-num">Level 28</span>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: 72%"></div>
+            </div>
+            <span class="xp-text">7,200 / 10,000 XP</span>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">Game Collection</span>
+          <div class="stat-metric-row">
+            <span class="metric-big">14</span>
+            <span class="metric-sub">Games in Library</span>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">Wishlist</span>
+          <div class="stat-metric-row">
+            <span class="metric-big">8</span>
+            <span class="metric-sub">Saved Titles</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- PUBLISHER ROLE TAB -->
+    <ng-container *ngIf="auth.currentRole() === 'Publisher'">
+      <h2 class="card-title">Studio Credentials & Billing</h2>
+      <p class="card-subtitle">Manage your studio registration, payout details, and published title catalog.</p>
+
+      <form (ngSubmit)="saveRoleSettings()" class="profile-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="studioName">Studio Name</label>
+            <input
+              id="studioName"
+              type="text"
+              class="form-control"
+              [(ngModel)]="studioName"
+              name="studioName"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="businessTaxId">Business Registration / Tax ID</label>
+            <input
+              id="businessTaxId"
+              type="text"
+              class="form-control"
+              [(ngModel)]="businessTaxId"
+              name="businessTaxId"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Publisher License Fee</label>
+            <div class="input-with-badge">
+              <input type="text" class="form-control" value="₹99.00 One-Time Registration Fee" disabled />
+              <span class="verified-badge">&#10003; PAID</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Total Store Earnings</label>
+            <input type="text" class="form-control" [value]="'₹' + (auth.currentUser().totalRevenue || 48920).toLocaleString('en-IN') + ' INR'" disabled />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">SAVE STUDIO CREDENTIALS</button>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- MOD ROLE TAB -->
+    <ng-container *ngIf="auth.currentRole() === 'Mod'">
+      <h2 class="card-title">Moderation Metrics & Duties</h2>
+      <p class="card-subtitle">Overview of your moderation queue activity, content reviews, and community clearance.</p>
+
+      <div class="role-grid">
+        <div class="stat-box">
+          <span class="stat-box-title">Clearance Rank</span>
+          <span class="metric-big text-purple">Tier 3</span>
+          <span class="metric-sub">Senior Game & Review Moderator</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">Items Reviewed</span>
+          <span class="metric-big">412</span>
+          <span class="metric-sub">Approved / Rejected Content</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">Accuracy Rating</span>
+          <span class="metric-big text-green">99.4%</span>
+          <span class="metric-sub">Verified Quality Score</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- CUSTOMER CARE ROLE TAB -->
+    <ng-container *ngIf="auth.currentRole() === 'CustomerCare'">
+      <h2 class="card-title">Support Desk & Shift Settings</h2>
+      <p class="card-subtitle">Manage your support shift availability, ticket queue focus, and performance stats.</p>
+
+      <form (ngSubmit)="saveRoleSettings()" class="profile-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="shiftStatus">Current Shift Status</label>
+            <select id="shiftStatus" class="form-control" [(ngModel)]="shiftStatus" name="shiftStatus">
+              <option value="Online">Online (Accepting Tickets)</option>
+              <option value="Away">Away (On Break)</option>
+              <option value="In Break">In Break</option>
+              <option value="Offline">Offline</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="queueSpecialty">Ticket Specialization Queue</label>
+            <select id="queueSpecialty" class="form-control" [(ngModel)]="queueSpecialty" name="queueSpecialty">
+              <option value="Billing & Account Recovery">Billing & Account Recovery</option>
+              <option value="Technical & Launch Bugs">Technical & Launch Bugs</option>
+              <option value="Refunds & Store Policies">Refunds & Store Policies</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">UPDATE SHIFT STATUS</button>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- ADMIN ROLE TAB -->
+    <ng-container *ngIf="auth.currentRole() === 'Admin'">
+      <h2 class="card-title">System Clearance & Master Privileges</h2>
+      <p class="card-subtitle">Root-level security keys, system health metrics, and emergency override capabilities.</p>
+
+      <div class="role-grid">
+        <div class="stat-box">
+          <span class="stat-box-title">Clearance Level</span>
+          <span class="metric-big text-red">Level 5</span>
+          <span class="metric-sub">Master Root Admin Authority</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">System Health</span>
+          <span class="metric-big text-green">99.9%</span>
+          <span class="metric-sub">All Services Operational</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-box-title">Security Key ID</span>
+          <span class="metric-big font-mono">SEC-990</span>
+          <span class="metric-sub">Encrypted RSA Authority</span>
+        </div>
+      </div>
+    </ng-container>
+
+  </section>
+
+  <!-- =========================================================
+       TAB 3: AVATAR & MEDIA
+       ========================================================= -->
+  <section class="profile-card" *ngIf="activeTab() === 'avatar'">
+    <h2 class="card-title">Avatar Selection</h2>
+    <p class="card-subtitle">Choose a preset gamer avatar or provide a custom image URL.</p>
+
+    <div class="avatar-current-section">
+      <span class="avatar-label">CURRENT AVATAR</span>
+      <div class="avatar-preview-box">
+        <img [src]="avatarUrl" alt="Current Avatar" class="avatar-preview-img" />
+        <div class="avatar-preview-info">
+          <span class="avatar-title">{{ displayName }}</span>
+          <span class="avatar-subtitle">&#64;{{ username }}</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="preset-title">Curated Gamer Avatars</h3>
+    <div class="avatar-gallery">
+      <div
+        *ngFor="let preset of presetAvatars; let i = index"
+        class="avatar-card"
+        [class.avatar-card--active]="avatarUrl === preset"
+        (click)="selectAvatar(preset)">
+        <img [src]="preset" [alt]="'Avatar ' + i" class="avatar-option-img" />
+        <span class="avatar-check" *ngIf="avatarUrl === preset">&#10003;</span>
+      </div>
+    </div>
+
+    <div class="custom-avatar-section">
+      <h3 class="preset-title">Custom Avatar Image URL</h3>
+      <div class="custom-avatar-form">
+        <input
+          type="url"
+          class="form-control"
+          [(ngModel)]="customAvatarInput"
+          placeholder="https://example.com/my-avatar.jpg" />
+        <button class="btn btn-secondary" (click)="applyCustomAvatar()">APPLY URL</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 4: SECURITY & PASSWORD
+       ========================================================= -->
+  <section class="profile-card" *ngIf="activeTab() === 'security'">
+    <h2 class="card-title">Security & Password</h2>
+    <p class="card-subtitle">Keep your account safe by updating your password and enabling two-factor authentication.</p>
+
+    <div class="error-alert" *ngIf="passwordError()">
+      &#9888; {{ passwordError() }}
+    </div>
+
+    <div class="toast-success" *ngIf="passwordMessage()">
+      &#10003; {{ passwordMessage() }}
+    </div>
+
+    <form (ngSubmit)="onChangePassword()" class="profile-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="currentPassword">Current Password</label>
+          <input
+            id="currentPassword"
+            type="password"
+            class="form-control"
+            [(ngModel)]="currentPassword"
+            name="currentPassword"
+            placeholder="••••••••"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="newPassword">New Password</label>
+          <input
+            id="newPassword"
+            type="password"
+            class="form-control"
+            [(ngModel)]="newPassword"
+            name="newPassword"
+            placeholder="••••••••"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm New Password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            class="form-control"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="••••••••"
+            required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">UPDATE PASSWORD</button>
+      </div>
+    </form>
+
+    <hr class="card-divider" />
+
+    <!-- Two-Factor Authentication Section -->
+    <div class="security-row">
+      <div class="security-info">
+        <h3 class="security-title">Two-Factor Authentication (2FA)</h3>
+        <p class="security-desc">Add an extra layer of protection to your WASD Ether Store account with authenticator apps or SMS passcodes.</p>
+      </div>
+
+      <button
+        class="btn"
+        [class.btn-success]="!twoFactorEnabled"
+        [class.btn-danger]="twoFactorEnabled"
+        (click)="toggle2FA()">
+        {{ twoFactorEnabled ? 'DISABLE 2FA' : 'ENABLE 2FA' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 5: PREFERENCES
+       ========================================================= -->
+  <section class="profile-card" *ngIf="activeTab() === 'preferences'">
+    <h2 class="card-title">Platform Preferences</h2>
+    <p class="card-subtitle">Customize notification settings, privacy, and theme aesthetics.</p>
+
+    <div class="preference-list">
+
+      <div class="preference-item">
+        <div class="preference-info">
+          <span class="preference-name">Email Order Receipts & Updates</span>
+          <span class="preference-sub">Receive order summaries, purchase receipts, and key account updates via email.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="emailNotifications" (change)="savePreferences()" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="preference-item">
+        <div class="preference-info">
+          <span class="preference-name">Public Gamer Profile</span>
+          <span class="preference-sub">Allow other WASD players to view your game library, reviews, and activity status.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="publicProfile" (change)="savePreferences()" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="preference-item">
+        <div class="preference-info">
+          <span class="preference-name">Application Theme</span>
+          <span class="preference-sub">Toggle between Dark Cyberpunk and Swiss Minimalist Light modes.</span>
+        </div>
+        <button class="btn btn-secondary" (click)="theme.toggleTheme()">
+          MODE: {{ theme.currentTheme() === 'light' ? 'DARK' : 'LIGHT' }}
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     RECHARGE WALLET MODAL
+     ============================================================ -->
+<div class="recharge-backdrop" *ngIf="showRechargeModal()" (click)="closeRechargeModal()">
+  <div class="recharge-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">&#128179; Recharge Wallet Balance</h2>
+        <p class="modal-subtitle">Instant wallet top-up in Indian Rupees (₹). Zero payment processing fees.</p>
+      </div>
+      <button class="modal-close" (click)="closeRechargeModal()">&#10005;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Current Balance Banner -->
+      <div class="wallet-current-banner">
+        <span>CURRENT WALLET BALANCE:</span>
+        <strong class="balance-amount">&#8377;{{ auth.walletBalance() | number:'1.2-2' }}</strong>
+      </div>
+
+      <!-- Quick Preset Amounts -->
+      <div class="preset-label">Select Quick Top-Up Amount:</div>
+      <div class="recharge-presets-grid">
+        <button type="button" class="preset-btn" (click)="quickRecharge(500)">
+          &#43; &#8377;500
+        </button>
+        <button type="button" class="preset-btn" (click)="quickRecharge(1000)">
+          &#43; &#8377;1,000
+        </button>
+        <button type="button" class="preset-btn preset-btn--featured" (click)="quickRecharge(2500)">
+          &#43; &#8377;2,500 <span class="preset-tag">POPULAR</span>
+        </button>
+        <button type="button" class="preset-btn" (click)="quickRecharge(5000)">
+          &#43; &#8377;5,000
+        </button>
+      </div>
+
+      <!-- Custom Amount Input -->
+      <div class="custom-amount-group">
+        <label class="form-label" for="custom-recharge">Or Enter Custom Amount (&#8377;)</label>
+        <div class="custom-input-row">
+          <span class="rupee-prefix">&#8377;</span>
+          <input
+            id="custom-recharge"
+            type="number"
+            min="100"
+            max="100000"
+            step="100"
+            class="form-control custom-input"
+            placeholder="e.g. 1500"
+            [ngModel]="rechargeAmountInput()"
+            (ngModelChange)="rechargeAmountInput.set($event)" />
+          <button type="button" class="btn btn-primary btn-recharge-submit" (click)="submitCustomRecharge()" [disabled]="!rechargeAmountInput() || rechargeAmountInput()! <= 0">
+            TOP-UP NOW
+          </button>
+        </div>
+      </div>
+
+      <div class="recharge-methods-note">
+        <span>Supported Payments:</span> <strong>UPI (GPay / PhonePe / Paytm), Net Banking, Cards & Credit</strong>
+      </div>
+
+    </div>
+
+  </div>
+</div>

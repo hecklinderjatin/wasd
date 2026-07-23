@@ -1,0 +1,64 @@
+<div class="home-page">
+  <header class="home-nav">
+    <a routerLink="/" class="home-brand" aria-label="WASD Store home">
+      <span class="brand-mark">WASD</span><span class="brand-type">/ STORE</span>
+    </a>
+    <div class="home-nav-meta"><span class="status-dot"></span> NETWORK ONLINE</div>
+    <nav class="home-actions" aria-label="Public navigation">
+      <a routerLink="/store" class="home-nav-link">CATALOGUE</a>
+      <a routerLink="/login" class="home-nav-link">SIGN IN</a>
+      <a routerLink="/signup" class="home-nav-cta">CREATE ID <span aria-hidden="true">-&gt;</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="home-hero">
+      <app-faulty-terminal [brightness]="0.78" [timeScale]="0.7" tint="#4DA3FF"></app-faulty-terminal>
+      <div class="hero-vignette"></div>
+      <div class="hero-gridline"></div>
+      <div class="hero-content container">
+        <div class="eyebrow"><span>WASD // ACCESS POINT</span><span>BUILD 2026.07</span></div>
+        <div class="hero-copy">
+          <p class="hero-kicker">DIGITAL WORLDS. HUMAN PLAYERS.</p>
+          <h1>ENTER THE<br><span>GAME LAYER.</span></h1>
+          <p class="hero-description">A curated gaming terminal for discovering new releases, building your library, and finding your next obsession.</p>
+          <div class="hero-actions">
+            <a routerLink="/store" class="action-primary">BROWSE CATALOGUE <span>-&gt;</span></a>
+            <a routerLink="/signup" class="action-secondary">CREATE FREE ACCOUNT</a>
+          </div>
+        </div>
+        <div class="hero-terminal-readout" aria-label="Platform status">
+          <span>SYS.STATUS</span><strong>READY</strong>
+          <span>REGION</span><strong>IN / GLOBAL</strong>
+          <span>CURRENCY</span><strong>₹ INR</strong>
+        </div>
+      </div>
+      <div class="scroll-cue">SCROLL TO INITIALIZE <span>↓</span></div>
+    </section>
+
+    <section class="home-section container">
+      <div class="section-intro">
+        <div><span class="section-code">[01] PLATFORM PROTOCOL</span><h2>Everything you need<br><span>to keep playing.</span></h2></div>
+        <p>WASD keeps the surface clear: find good games, pay in Indian Rupees, and get back to playing.</p>
+      </div>
+      <div class="system-grid">
+        <article class="system-card" *ngFor="let system of systems">
+          <span class="system-code">{{ system.code }} // 0x{{ system.code }}A</span>
+          <div class="system-line"></div>
+          <h3>{{ system.title }}</h3>
+          <p>{{ system.text }}</p>
+          <span class="system-arrow">-&gt;</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-signal">
+      <div class="container signal-inner">
+        <div><span class="section-code">[02] NEW PLAYER HANDSHAKE</span><h2>Your next world<br>is waiting.</h2></div>
+        <div class="signal-copy"><p>Start with a free WASD ID. Save your library, track your play, and unlock a store designed around discovery.</p><a routerLink="/signup" class="text-link">INITIALIZE ACCOUNT -&gt;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer container"><span>WASD / DIGITAL GAME TERMINAL</span><span>© 2026 WASD NETWORK</span></footer>
+</div>

@@ -1,0 +1,209 @@
+<div class="container page">
+
+  <!-- =========================================================
+       PROFILE HEADER
+       ========================================================= -->
+  <section class="profile-header">
+    <div class="profile-avatar">
+      <span class="profile-avatar-initials">
+        {{ auth.currentUser().displayName.slice(0, 2).toUpperCase() }}
+      </span>
+    </div>
+    <div class="profile-info">
+      <h1 class="page-title">{{ auth.currentUser().displayName }}</h1>
+      <p class="profile-email">{{ auth.currentUser().email }}</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAT CARDS
+       ========================================================= -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <span class="stat-value">{{ totalHours() | number }}</span>
+      <span class="stat-label">Hours Played</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ totalGames() }}</span>
+      <span class="stat-label">Games Owned</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ completedCount() }}</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value stat-value--gold">{{ likedGames().length }}</span>
+      <span class="stat-label">Favourites</span>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       RECENTLY PLAYED
+       ========================================================= -->
+  <section class="lib-section">
+    <div class="section-header">
+      <h2 class="section-title">Recently Played</h2>
+    </div>
+    <div class="recent-row">
+      <div class="recent-card" *ngFor="let owned of recentGames()">
+        <div class="recent-cover" [style.background]="owned.game.coverColor"></div>
+        <div class="recent-body">
+          <div class="recent-top">
+            <div>
+              <p class="recent-title">{{ owned.game.title }}</p>
+              <p class="recent-pub">{{ owned.game.publisher }}</p>
+            </div>
+            <span class="badge" [class]="statusClass(owned.status)">{{ owned.status }}</span>
+          </div>
+
+          <!-- Hours progress bar -->
+          <div class="prog-row">
+            <span class="prog-label">{{ owned.hoursPlayed }}h played</span>
+            <span class="prog-label">{{ progressPct(owned) }}%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill prog-fill--hours" [style.width.%]="progressPct(owned)"></div>
+          </div>
+
+          <!-- Achievement bar -->
+          <div class="prog-row">
+            <span class="prog-label">{{ owned.achievements }}/{{ owned.totalAchievements }} achievements</span>
+            <span class="prog-label">{{ achievementPct(owned) }}%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill prog-fill--achiev" [style.width.%]="achievementPct(owned)"></div>
+          </div>
+
+          <p class="recent-date">Last played: {{ formatDate(owned.lastPlayed) }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       LIKED GAMES
+       ========================================================= -->
+  <section class="lib-section" *ngIf="likedGames().length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Favourites</h2>
+      <span class="game-count">{{ likedGames().length }} games</span>
+    </div>
+    <div class="liked-row">
+      <div class="liked-chip" *ngFor="let owned of likedGames()">
+        <div class="liked-cover" [style.background]="owned.game.coverColor"></div>
+        <span class="liked-title">{{ owned.game.title }}</span>
+        <button class="liked-remove" (click)="toggleLike(owned)" title="Remove from favourites">&#9733;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FULL LIBRARY
+       ========================================================= -->
+  <section class="lib-section">
+    <div class="section-header">
+      <h2 class="section-title">All Games</h2>
+      <div class="lib-controls">
+        <!-- Status filter -->
+        <div class="status-tabs">
+          <button
+            *ngFor="let s of statusOptions"
+            class="filter-tab"
+            [class.filter-tab--active]="activeStatus() === s"
+            (click)="setStatus(s)">
+            {{ s }}
+          </button>
+        </div>
+        <!-- View toggle -->
+        <div class="view-toggle">
+          <button
+            class="view-btn"
+            [class.view-btn--active]="activeView() === 'grid'"
+            (click)="setView('grid')">Grid</button>
+          <button
+            class="view-btn"
+            [class.view-btn--active]="activeView() === 'list'"
+            (click)="setView('list')">List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="game-grid" *ngIf="activeView() === 'grid'">
+      <div class="lib-card" *ngFor="let owned of filteredLibrary()">
+        <div class="lib-card-cover" [style.background]="owned.game.coverColor">
+          <button
+            class="like-btn"
+            [class.like-btn--active]="owned.liked"
+            (click)="toggleLike(owned)"
+            title="{{ owned.liked ? 'Unfavourite' : 'Favourite' }}">
+            &#9733;
+          </button>
+        </div>
+        <div class="lib-card-body">
+          <div class="lib-card-top">
+            <span class="game-title text-sm">{{ owned.game.title }}</span>
+            <span class="badge" [class]="statusClass(owned.status)">{{ owned.status }}</span>
+          </div>
+          <div class="prog-track" style="margin-top: 8px">
+            <div class="prog-fill prog-fill--hours" [style.width.%]="progressPct(owned)"></div>
+          </div>
+          <div class="lib-card-meta">
+            <span>{{ owned.hoursPlayed }}h</span>
+            <span>{{ owned.achievements }}/{{ owned.totalAchievements }} ach.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div class="table-wrapper" *ngIf="activeView() === 'list'">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>Status</th>
+            <th>Hours</th>
+            <th>Progress</th>
+            <th>Achievements</th>
+            <th>Last Played</th>
+            <th>Fav</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let owned of filteredLibrary()">
+            <td>
+              <div class="list-game-cell">
+                <div class="list-cover" [style.background]="owned.game.coverColor"></div>
+                <div>
+                  <div class="font-bold text-sm">{{ owned.game.title }}</div>
+                  <div class="text-xs text-muted">{{ owned.game.publisher }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge" [class]="statusClass(owned.status)">{{ owned.status }}</span></td>
+            <td class="font-bold">{{ owned.hoursPlayed }}h</td>
+            <td style="width: 120px">
+              <div class="prog-track">
+                <div class="prog-fill prog-fill--hours" [style.width.%]="progressPct(owned)"></div>
+              </div>
+              <span class="text-xs text-muted">{{ progressPct(owned) }}%</span>
+            </td>
+            <td>{{ owned.achievements }}/{{ owned.totalAchievements }}</td>
+            <td class="text-sm">{{ formatDate(owned.lastPlayed) }}</td>
+            <td>
+              <button
+                class="like-btn-sm"
+                [class.like-btn-sm--active]="owned.liked"
+                (click)="toggleLike(owned)">
+                &#9733;
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>

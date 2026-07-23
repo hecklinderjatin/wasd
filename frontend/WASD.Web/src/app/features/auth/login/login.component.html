@@ -1,0 +1,68 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="auth-badge">[LOGIN]</span>
+      <h1 class="auth-title">WASD IDENTITY</h1>
+      <p class="auth-subtitle">Sign in to access your WASD gaming library & portal</p>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="alert alert-danger" *ngIf="errorMessage()">
+      <span class="alert-tag">[ERROR]</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label class="form-label" for="email">EMAIL ADDRESS</label>
+        <input
+          id="email"
+          type="email"
+          class="input"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="email"
+          placeholder="user@wasd.gg"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">PASSWORD</label>
+        <input
+          id="password"
+          type="password"
+          class="input"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          name="password"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading()">
+        {{ isLoading() ? 'AUTHENTICATING...' : 'SIGN IN' }}
+      </button>
+    </form>
+
+    <!-- Quick Demo Accounts -->
+    <div class="quick-demo-section">
+      <span class="quick-demo-title">DEMO ACCOUNTS QUICK-FILL</span>
+      <div class="demo-chips">
+        <button type="button" class="chip chip-gamer" (click)="quickFill('gamer')">[GAMER]</button>
+        <button type="button" class="chip chip-publisher" (click)="quickFill('publisher')">[PUBLISHER]</button>
+        <button type="button" class="chip chip-mod" (click)="quickFill('mod')">[MODERATOR]</button>
+        <button type="button" class="chip chip-support" (click)="quickFill('support')">[SUPPORT]</button>
+        <button type="button" class="chip chip-admin" (click)="quickFill('admin')">[ADMIN]</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="auth-footer">
+      <span>Don't have an account?</span>
+      <a routerLink="/signup" class="auth-link">REGISTER NEW ACCOUNT</a>
+    </div>
+  </div>
+</div>

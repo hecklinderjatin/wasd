@@ -1,0 +1,6 @@
+@WASD.API_HostAddress = http://localhost:5210
+
+GET {{WASD.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,361 @@
+/* ============================================================
+   LIBRARY — 3.5 STYLES
+   ============================================================ */
+
+/* --- Profile Header --- */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-8);
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-avatar-initials {
+  font-size: var(--text-2xl);
+  font-weight: 900;
+  color: #fff;
+}
+
+.profile-email {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  margin-top: 2px;
+}
+
+/* --- Stat Cards --- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+}
+
+.stat-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5) var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.stat-value {
+  font-size: var(--text-3xl);
+  font-weight: 900;
+  color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stat-value--gold { color: var(--color-accent-gold); }
+
+.stat-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-fg-muted);
+}
+
+/* --- Section --- */
+.lib-section {
+  margin-bottom: var(--sp-10);
+}
+
+/* --- Recent Row --- */
+.recent-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-5);
+}
+
+.recent-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.recent-cover {
+  height: 120px;
+}
+
+.recent-body {
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.recent-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.recent-title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-fg);
+  line-height: 1.3;
+}
+
+.recent-pub {
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  margin-top: 2px;
+}
+
+.recent-date {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+}
+
+/* --- Progress Bar --- */
+.prog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prog-label {
+  font-size: var(--text-xs);
+  color: var(--color-fg-muted);
+}
+
+.prog-track {
+  height: 6px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 400ms ease;
+}
+
+.prog-fill--hours  { background-color: var(--color-accent); }
+.prog-fill--achiev { background-color: var(--color-accent-gold); }
+
+/* --- Status Badges --- */
+.badge-playing     { background: rgba(99,102,241,0.15); color: var(--color-accent);   border: 1px solid rgba(99,102,241,0.3);  }
+.badge-completed   { background: rgba(16,185,129,0.15); color: var(--color-success);  border: 1px solid rgba(16,185,129,0.3);  }
+.badge-onhold      { background: rgba(245,158,11,0.15); color: var(--color-warning);  border: 1px solid rgba(245,158,11,0.3);  }
+.badge-notstarted  { background: rgba(148,163,184,0.1); color: var(--color-fg-muted); border: 1px solid var(--color-border);   }
+
+/* --- Liked Row --- */
+.liked-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.liked-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  transition: border-color var(--ease-fast);
+}
+
+.liked-chip:hover { border-color: var(--color-accent-gold); }
+
+.liked-cover {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.liked-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.liked-remove {
+  background: transparent;
+  border: none;
+  color: var(--color-accent-gold);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  padding: 0;
+  line-height: 1;
+}
+
+/* --- Library Controls --- */
+.lib-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.status-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 5px var(--sp-4);
+  background: var(--color-surface);
+  color: var(--color-fg-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all var(--ease-fast);
+}
+
+.filter-tab:hover { border-color: var(--color-accent); color: var(--color-fg); }
+.filter-tab--active {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 2px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 2px;
+}
+
+.view-btn {
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--color-fg-muted);
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--ease-fast);
+}
+
+.view-btn--active {
+  background-color: var(--color-card);
+  color: var(--color-fg);
+}
+
+/* --- Library Grid --- */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--sp-4);
+}
+
+.lib-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--ease-fast);
+}
+
+.lib-card:hover { border-color: var(--color-accent); }
+
+.lib-card-cover {
+  height: 110px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--sp-2);
+}
+
+.lib-card-body {
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.lib-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.lib-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-fg-muted);
+}
+
+/* Like button */
+.like-btn {
+  background: rgba(0,0,0,0.4);
+  border: none;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  font-size: var(--text-base);
+  padding: 4px;
+  border-radius: var(--radius);
+  line-height: 1;
+  transition: color var(--ease-fast);
+}
+
+.like-btn:hover, .like-btn--active { color: var(--color-accent-gold); }
+
+.like-btn-sm {
+  background: transparent;
+  border: none;
+  color: var(--color-fg-subtle);
+  cursor: pointer;
+  font-size: var(--text-base);
+  padding: 2px 4px;
+  transition: color var(--ease-fast);
+}
+
+.like-btn-sm:hover, .like-btn-sm--active { color: var(--color-accent-gold); }
+
+/* --- List View --- */
+.list-game-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.list-cover {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+  .stats-row   { grid-template-columns: repeat(2, 1fr); }
+  .recent-row  { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}

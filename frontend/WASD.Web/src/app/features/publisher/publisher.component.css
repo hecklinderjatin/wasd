@@ -1,0 +1,315 @@
+/* ============================================================
+   PUBLISHER STUDIO — 3.6 STYLES
+   ============================================================ */
+
+/* --- Page Header --- */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-8);
+  flex-wrap: wrap;
+}
+
+/* Mini stats in header */
+.pub-stats-mini {
+  display: flex;
+  gap: var(--sp-5);
+}
+
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.mini-stat-value {
+  font-size: var(--text-xl);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+  line-height: 1;
+}
+
+.mini-stat-value--gold { color: var(--color-accent-gold); }
+
+.mini-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-fg-muted);
+}
+
+/* --- Tabs --- */
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--sp-6);
+}
+
+.tab-btn {
+  padding: var(--sp-3) var(--sp-5);
+  background: transparent;
+  color: var(--color-fg-muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--ease-fast), border-color var(--ease-fast);
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover { color: var(--color-fg); }
+
+.tab-btn--active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+/* --- My Games List --- */
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.pub-game-card {
+  display: flex;
+  gap: 0;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--ease-fast);
+}
+
+.pub-game-card:hover { border-color: var(--color-accent); }
+
+.pub-game-cover {
+  width: 140px;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--sp-3);
+}
+
+.pegi-badge {
+  padding: 2px 8px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pub-game-body {
+  flex: 1;
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pub-game-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.pub-game-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.pub-game-genre {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  margin-top: 2px;
+}
+
+.pub-game-desc {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  line-height: 1.6;
+}
+
+.pub-game-meta {
+  display: flex;
+  gap: var(--sp-6);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+
+.meta-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-fg-subtle);
+}
+
+.text-gold { color: var(--color-accent-gold); }
+
+/* --- Submit Form --- */
+.form-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-8);
+  max-width: 720px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-5);
+}
+
+.submit-success {
+  padding: var(--sp-4);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius);
+  color: var(--color-success);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  margin-bottom: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.submit-error {
+  padding: var(--sp-4);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  color: var(--color-danger);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  margin-bottom: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* Revenue preview in form */
+.revenue-preview {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.revenue-preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  padding: 2px 0;
+}
+
+.revenue-preview-row--total {
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-3);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+/* --- Revenue Tab --- */
+.revenue-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+
+.rev-stat-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rev-stat-card--highlight {
+  border-color: var(--color-accent-gold);
+}
+
+.rev-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-fg-muted);
+}
+
+.rev-stat-value {
+  font-size: var(--text-2xl);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table extras */
+.list-game-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.list-cover {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.totals-row td {
+  background-color: var(--color-surface);
+  border-top: 2px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+  .revenue-stats { grid-template-columns: repeat(2, 1fr); }
+  .form-row-2    { grid-template-columns: 1fr; }
+  .pub-game-cover { width: 100px; }
+  .pub-stats-mini { gap: var(--sp-3); }
+}
+
+@media (max-width: 640px) {
+  .pub-game-cover { display: none; }
+  .page-header    { flex-direction: column; }
+  .pub-stats-mini { align-items: flex-start; flex-direction: row; }
+}

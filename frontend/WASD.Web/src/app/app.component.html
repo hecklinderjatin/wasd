@@ -1,0 +1,111 @@
+<ng-container *ngIf="!isPublicHome()">
+<!-- ============================================================
+     PERSONA SWITCHER BAR (top strip)
+     ============================================================ -->
+<div class="persona-bar">
+  <div class="container persona-bar-inner">
+
+    <span class="persona-bar-label">DEMO MODE</span>
+
+    <div class="persona-btns">
+      <button
+        *ngFor="let role of roles"
+        class="persona-btn"
+        [class.persona-btn--active]="auth.currentRole() === role"
+        [attr.data-role]="role"
+        (click)="auth.switchPersona(role)"
+        [title]="roleLabels[role]">
+        {{ auth.roleCode(role) }}
+      </button>
+    </div>
+
+    <span class="persona-bar-user">{{ auth.currentUser().email }}</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOP NAV
+     ============================================================ -->
+<nav class="top-nav">
+  <div class="container top-nav-inner">
+
+    <!-- Logo -->
+    <a class="nav-logo" routerLink="/store">
+      <span class="nav-logo-wasd">WASD</span><span class="nav-logo-store">STORE</span>
+    </a>
+
+    <!-- Role-aware nav links -->
+    <ul class="nav-links">
+      <li *ngFor="let item of visibleNav()">
+        <a
+          class="nav-link"
+          [routerLink]="item.href"
+          routerLinkActive="nav-link--active">
+          {{ item.label }}
+        </a>
+      </li>
+    </ul>
+
+    <!-- Global Store Search Bar -->
+    <div class="nav-search-container">
+      <span class="search-icon">&#128269;</span>
+      <input
+        id="top-nav-search"
+        type="text"
+        class="nav-search-field"
+        placeholder="Search games, genres, publishers..."
+        [ngModel]="storeSearch.query()"
+        (ngModelChange)="onNavSearch($event)"
+        autocomplete="off" />
+      <button class="search-clear-btn" *ngIf="storeSearch.query()" (click)="clearNavSearch()" title="Clear Search">
+        &#10005;
+      </button>
+    </div>
+
+    <!-- Right side: wallet + profile badge + role badge + logout button -->
+    <div class="nav-right">
+      <div class="nav-wallet" *ngIf="showWallet()">
+        <span class="nav-wallet-label">WALLET</span>
+        <span class="nav-wallet-amount">&#8377;{{ auth.walletBalance() | number:'1.2-2' }}</span>
+      </div>
+
+      <!-- Profile Avatar Pill -->
+      <a routerLink="/profile" class="nav-profile-pill" title="View & Edit Profile">
+        <img [src]="auth.currentUser().avatarUrl" [alt]="auth.currentUser().displayName" class="nav-avatar-img" />
+        <span class="nav-profile-name">&#64;{{ auth.currentUser().username || auth.currentUser().displayName }}</span>
+      </a>
+
+      <div class="nav-role-badge" [attr.data-role]="auth.currentRole()">
+        <span class="nav-role-code">{{ auth.currentRoleCode() }}</span>
+        <span class="nav-role-name">{{ roleLabels[auth.currentRole()] }}</span>
+      </div>
+
+      <button class="nav-logout-btn" (click)="onLogout()" title="Sign out of current account">
+        [LOGOUT]
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- Role indicator line -->
+<div class="role-line" [attr.data-role]="auth.currentRole()"></div>
+
+<!-- ============================================================
+     ACCESS DENIED TOAST
+     ============================================================ -->
+<div class="toast-denied" [class.toast-denied--visible]="showDeniedToast">
+  <span class="toast-icon">&#9888;</span>
+  <div class="toast-body">
+    <strong>Access Denied</strong>
+    <span>Your current role does not have permission to view that page.</span>
+  </div>
+</div>
+</ng-container>
+
+<!-- ============================================================
+     ROUTER OUTLET
+     ============================================================ -->
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

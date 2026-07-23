@@ -1,0 +1,90 @@
+<div class="pill-nav-container">
+  <div class="pill-nav-wrapper">
+    <nav class="pill-nav" aria-label="Primary">
+      <!-- WASD Logo Pill -->
+      <a 
+        routerLink="/" 
+        class="pill-logo" 
+        (mouseenter)="handleLogoEnter()" 
+        aria-label="WASD Home">
+        <span #logoImg>W<span class="logo-accent">A</span>SD <span class="logo-pink">ETHER</span></span>
+      </a>
+
+      <!-- Desktop Pill Navigation List -->
+      <div class="pill-nav-items desktop-only">
+        <ul class="pill-list" role="menubar">
+          <li *ngFor="let item of getNavItems(); let i = index" role="none">
+            <a
+              role="menuitem"
+              [routerLink]="item.href"
+              [class.is-active]="activeHref === item.href"
+              class="pill"
+              (mouseenter)="handleEnter(i)"
+              (mouseleave)="handleLeave(i)">
+              <span #circle class="hover-circle" aria-hidden="true"></span>
+              <span class="label-stack">
+                <span class="pill-label">{{ item.label }}</span>
+                <span class="pill-label-hover" aria-hidden="true">{{ item.label }}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Extra Pill Widgets (Wallet, Role Code, Theme) -->
+      <div class="nav-widgets desktop-only">
+        <!-- Gamer Wallet Balance -->
+        <div *ngIf="authService.currentRole() === 'User'" class="wallet-pill">
+          <span class="wallet-title">BALANCE</span>
+          <span class="wallet-value">₹{{ authService.currentUser().walletBalance | number:'1.2-2' }}</span>
+        </div>
+
+        <!-- Role Code Badge -->
+        <div class="role-pill">
+          {{ authService.currentUser().roleCode }} {{ authService.currentRole() }}
+        </div>
+
+        <!-- Logout Button Pill -->
+        <button class="logout-pill-btn" (click)="onLogout()" title="Sign out of current account">
+          [LOGOUT]
+        </button>
+
+        <!-- Light/Dark Mode Switcher Pill -->
+        <button class="theme-pill-btn" (click)="themeService.toggleTheme()">
+          <span *ngIf="themeService.currentTheme() === 'light'">MODE: DARK</span>
+          <span *ngIf="themeService.currentTheme() === 'dark'">MODE: LIGHT</span>
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <button
+        #hamburger
+        class="mobile-menu-button mobile-only"
+        (click)="toggleMobileMenu()"
+        aria-label="Toggle menu">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Menu Popover -->
+  <div #mobileMenu class="mobile-menu-popover mobile-only">
+    <ul class="mobile-menu-list">
+      <li *ngFor="let item of getNavItems()">
+        <a
+          [routerLink]="item.href"
+          class="mobile-menu-link"
+          [class.is-active]="activeHref === item.href"
+          (click)="closeMobileMenu()">
+          {{ item.label }}
+        </a>
+      </li>
+      <li>
+        <a class="mobile-menu-link" (click)="themeService.toggleTheme(); closeMobileMenu()">
+          TOGGLE THEME ({{ themeService.currentTheme() === 'light' ? 'DARK' : 'LIGHT' }})
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

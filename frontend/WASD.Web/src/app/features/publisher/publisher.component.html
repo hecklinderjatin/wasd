@@ -1,0 +1,253 @@
+<div class="container page">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Publisher <span style="color:var(--color-accent)">Studio</span></h1>
+      <p class="page-subtitle">Manage your games, track revenue, and submit new titles for review.</p>
+    </div>
+    <div class="pub-stats-mini">
+      <div class="mini-stat">
+        <span class="mini-stat-value">{{ games().length }}</span>
+        <span class="mini-stat-label">Total Games</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-value">{{ totalUnitsSold | number }}</span>
+        <span class="mini-stat-label">Units Sold</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-value mini-stat-value--gold">{{ totalNet | currency }}</span>
+        <span class="mini-stat-label">Net Earnings</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TABS
+       ========================================================= -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'games'"   (click)="setTab('games')">My Games</button>
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'submit'"  (click)="setTab('submit')">Submit Game</button>
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'revenue'" (click)="setTab('revenue')">Revenue</button>
+  </div>
+
+  <!-- =========================================================
+       TAB: MY GAMES
+       ========================================================= -->
+  <section *ngIf="activeTab() === 'games'">
+    <div class="games-list">
+      <div class="pub-game-card" *ngFor="let game of games()">
+        <div class="pub-game-cover" [style.background]="game.coverColor">
+          <span class="pegi-badge">PEGI {{ game.pegiRating }}</span>
+        </div>
+        <div class="pub-game-body">
+          <div class="pub-game-top">
+            <div>
+              <h3 class="pub-game-title">{{ game.title }}</h3>
+              <p class="pub-game-genre">{{ game.genre }} &bull; {{ game.price | currency }}</p>
+            </div>
+            <span class="badge" [class]="statusClass(game.status)">{{ game.status }}</span>
+          </div>
+          <p class="pub-game-desc">{{ game.description }}</p>
+          <div class="pub-game-meta">
+            <span class="meta-item">
+              <span class="meta-label">Submitted</span>
+              <span>{{ game.submittedDate | date: 'dd MMM yyyy' }}</span>
+            </span>
+            <span class="meta-item">
+              <span class="meta-label">Units Sold</span>
+              <span class="font-bold">{{ game.unitsSold | number }}</span>
+            </span>
+            <span class="meta-item" *ngIf="game.status === 'Approved'">
+              <span class="meta-label">Net Earnings</span>
+              <span class="font-bold text-gold">{{ net(game) | currency }}</span>
+            </span>
+            <span class="meta-item" *ngIf="game.status === 'Rejected'">
+              <span style="color:var(--color-danger); font-size: var(--text-xs)">Review rejected. Revise and resubmit.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB: SUBMIT GAME
+       ========================================================= -->
+  <section *ngIf="activeTab() === 'submit'">
+    <div class="form-card">
+      <h2 class="section-title" style="margin-bottom: var(--sp-6)">Submit New Game</h2>
+
+      <!-- Success message -->
+      <div class="submit-success" *ngIf="submitSuccess()">
+        <span>&#10003;</span> Game submitted! It is now pending review by our moderation team.
+      </div>
+
+      <!-- Error message -->
+      <div class="submit-error" *ngIf="formError">
+        <span>&#9888;</span> {{ formError }}
+      </div>
+
+      <form (ngSubmit)="submitGame()" #f="ngForm" *ngIf="!submitSuccess()">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="pub-title">Game Title *</label>
+            <input
+              id="pub-title"
+              class="form-input"
+              type="text"
+              placeholder="e.g. Neon Drift"
+              [(ngModel)]="form.title"
+              name="title">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pub-genre">Genre *</label>
+            <select id="pub-genre" class="form-select" [(ngModel)]="form.genre" name="genre">
+              <option *ngFor="let g of genres" [value]="g">{{ g }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pub-desc">Description *</label>
+          <textarea
+            id="pub-desc"
+            class="form-textarea"
+            rows="4"
+            placeholder="Describe your game in detail..."
+            [(ngModel)]="form.description"
+            name="description">
+          </textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="pub-price">Price (INR) *</label>
+            <input
+              id="pub-price"
+              class="form-input"
+              type="number"
+              min="0.99"
+              step="0.01"
+              placeholder="e.g. 19.99"
+              [(ngModel)]="form.price"
+              name="price">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pub-pegi">PEGI Rating *</label>
+            <select id="pub-pegi" class="form-select" [(ngModel)]="form.pegiRating" name="pegi">
+              <option *ngFor="let r of pegiRatings" [value]="r">PEGI {{ r }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pub-tags">Tags (comma separated)</label>
+          <input
+            id="pub-tags"
+            class="form-input"
+            type="text"
+            placeholder="e.g. Roguelike, Co-op, Sci-Fi"
+            [(ngModel)]="form.tags"
+            name="tags">
+        </div>
+
+        <!-- Revenue preview -->
+        <div class="revenue-preview" *ngIf="form.price && form.price > 0">
+          <span class="meta-label">Revenue estimate per unit sold:</span>
+          <div class="revenue-preview-row">
+            <span>Gross</span><strong>{{ form.price | currency }}</strong>
+          </div>
+          <div class="revenue-preview-row">
+            <span>Platform Fee (30%)</span>
+            <span style="color:var(--color-danger)">- {{ (form.price * 0.30) | currency }}</span>
+          </div>
+          <div class="revenue-preview-row revenue-preview-row--total">
+            <span>Your Net (70%)</span>
+            <strong style="color:var(--color-accent-gold)">{{ (form.price * 0.70) | currency }}</strong>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Submit for Review</button>
+          <button type="button" class="btn btn-secondary" (click)="setTab('games')">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB: REVENUE
+       ========================================================= -->
+  <section *ngIf="activeTab() === 'revenue'">
+
+    <!-- Summary cards -->
+    <div class="revenue-stats">
+      <div class="rev-stat-card">
+        <span class="rev-stat-label">Total Gross</span>
+        <span class="rev-stat-value">{{ totalGross | currency }}</span>
+      </div>
+      <div class="rev-stat-card">
+        <span class="rev-stat-label">Platform Fee (30%)</span>
+        <span class="rev-stat-value" style="color:var(--color-danger)">{{ totalFee | currency }}</span>
+      </div>
+      <div class="rev-stat-card rev-stat-card--highlight">
+        <span class="rev-stat-label">Your Net Earnings (70%)</span>
+        <span class="rev-stat-value" style="color:var(--color-accent-gold)">{{ totalNet | currency }}</span>
+      </div>
+      <div class="rev-stat-card">
+        <span class="rev-stat-label">Total Units Sold</span>
+        <span class="rev-stat-value">{{ totalUnitsSold | number }}</span>
+      </div>
+    </div>
+
+    <!-- Revenue table -->
+    <div class="table-wrapper" style="margin-top: var(--sp-6)">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>Price</th>
+            <th>Units Sold</th>
+            <th>Gross Revenue</th>
+            <th>Platform Fee (30%)</th>
+            <th>Your Net (70%)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let game of games()">
+            <td>
+              <div class="list-game-cell">
+                <div class="list-cover" [style.background]="game.coverColor"></div>
+                <span class="font-bold text-sm">{{ game.title }}</span>
+              </div>
+            </td>
+            <td class="font-bold">{{ game.price | currency }}</td>
+            <td>{{ game.unitsSold | number }}</td>
+            <td class="font-bold">{{ gross(game) | currency }}</td>
+            <td style="color:var(--color-danger)">{{ fee(game) | currency }}</td>
+            <td class="font-bold text-gold">{{ net(game) | currency }}</td>
+            <td><span class="badge" [class]="statusClass(game.status)">{{ game.status }}</span></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="2"><strong>TOTALS</strong></td>
+            <td><strong>{{ totalUnitsSold | number }}</strong></td>
+            <td><strong>{{ totalGross | currency }}</strong></td>
+            <td style="color:var(--color-danger)"><strong>{{ totalFee | currency }}</strong></td>
+            <td style="color:var(--color-accent-gold)"><strong>{{ totalNet | currency }}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </section>
+
+</div>

@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wasd-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wasd_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - wasd-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wasd_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/WASD.API/Dockerfile
+    container_name: wasd-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      UseInMemoryDatabase: "false"
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=wasd_db;Username=postgres;Password=postgres
+      Jwt__SecretKey: ${WASD_JWT_SECRET:-change-this-development-secret-before-production}
+      Jwt__Issuer: WASD.API
+      Jwt__Audience: WASD.Web
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/WASD.Web/Dockerfile
+    container_name: wasd-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+  adminer:
+    image: adminer:4
+    container_name: wasd-adminer
+    profiles: ["tools"]
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  wasd-postgres-data:
