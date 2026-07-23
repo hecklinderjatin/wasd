@@ -60,7 +60,7 @@ import { AuthService, UserRole, DEMO_PERSONAS } from '../../../core/services/aut
     }
 
     .badge-tag {
-      background-color: #6366F1;
+      background-color: #4DA3FF;
       color: #FFFFFF;
       padding: 2px 8px;
       font-size: 9px;
@@ -95,22 +95,22 @@ import { AuthService, UserRole, DEMO_PERSONAS } from '../../../core/services/aut
 
     .role-code {
       font-size: 9px;
-      color: #A855F7;
+      color: #79B8FF;
       font-weight: 900;
     }
 
     .persona-btn:hover {
       color: #F8FAFC;
-      background-color: rgba(99, 102, 241, 0.15);
+      background-color: rgba(77, 163, 255, 0.15);
     }
 
     .persona-btn.active {
-      background-color: #6366F1;
+      background-color: #4DA3FF;
       color: #FFFFFF;
     }
 
     .persona-btn.active .role-code {
-      color: #F59E0B;
+      color: #65D9FF;
     }
 
     .active-badge {

@@ -81,7 +81,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// 5. Ensure DB schema is ready (seeding is DISABLED — blank database)
+// 5. Ensure DB schema is ready, then seed realistic relational demo data.
+//    Wipes-and-refills on startup when the DB has no users, or when
+//    WASD_RESEED=true is set (force a fresh reseed).
 using (var scope = app.Services.CreateScope())
 {
     try
@@ -89,13 +91,14 @@ using (var scope = app.Services.CreateScope())
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await dbContext.Database.EnsureCreatedAsync();
 
-        // Only seed the Identity roles (no demo users, no demo data)
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        string[] roleNames = { "Admin", "Mod", "Publisher", "CustomerCare", "User" };
-        foreach (var roleName in roleNames)
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var forceReseed = string.Equals(
+            Environment.GetEnvironmentVariable("WASD_RESEED"), "true",
+            StringComparison.OrdinalIgnoreCase);
+
+        if (forceReseed || !await userManager.Users.AnyAsync())
         {
-            if (!await roleManager.RoleExistsAsync(roleName))
-                await roleManager.CreateAsync(new IdentityRole(roleName));
+            await DbInitializer.SeedDataAsync(app.Services);
         }
     }
     catch (Exception ex)

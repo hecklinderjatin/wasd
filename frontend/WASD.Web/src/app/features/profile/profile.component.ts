@@ -1,20 +1,29 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService, PRESET_AVATARS, UserProfile } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { ApiService } from '../../core/services/api.service';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, FaultyTerminalComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
 export class ProfileComponent implements OnInit {
   protected auth = inject(AuthService);
   protected theme = inject(ThemeService);
+  private api = inject(ApiService);
+  private router = inject(Router);
+
+  // Delete Account State
+  showDeleteModal = signal<boolean>(false);
+  deleteConfirmText = signal<string>('');
+  isDeleting = signal<boolean>(false);
 
   activeTab = signal<'personal' | 'avatar' | 'security' | 'preferences' | 'roleTab'>('personal');
   presetAvatars = PRESET_AVATARS;
@@ -62,6 +71,40 @@ export class ProfileComponent implements OnInit {
 
   closeRechargeModal(): void {
     this.showRechargeModal.set(false);
+  }
+
+  /* -------- Delete Account (self-service) -------- */
+  openDeleteModal(): void {
+    this.deleteConfirmText.set('');
+    this.showDeleteModal.set(true);
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal.set(false);
+    this.deleteConfirmText.set('');
+  }
+
+  /** True only when the user has typed the exact confirmation word */
+  get canConfirmDelete(): boolean {
+    return this.deleteConfirmText().trim().toUpperCase() === 'DELETE';
+  }
+
+  confirmDeleteAccount(): void {
+    if (!this.canConfirmDelete || this.isDeleting()) return;
+    this.isDeleting.set(true);
+
+    const finish = () => {
+      this.isDeleting.set(false);
+      this.showDeleteModal.set(false);
+      this.auth.logout();
+      this.router.navigate(['/login']);
+    };
+
+    // Call backend; fall back to local logout if API is offline (demo-safe)
+    this.api.delete('profile').subscribe({
+      next: () => finish(),
+      error: () => finish()
+    });
   }
 
   quickRecharge(amount: number): void {

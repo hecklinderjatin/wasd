@@ -1,5 +1,5 @@
 <!-- ============================================================
-     STORE PAGE
+     STORE PAGE — FAULTY TERMINAL AESTHETIC
      ============================================================ -->
 
 <!-- Rating Confirmation Toast -->
@@ -16,22 +16,44 @@
   </button>
 </div>
 
-<div class="container page">
+<div class="store-page">
 
   <!-- =========================================================
-       HERO CAROUSEL
+       TERMINAL HERO BAND
+       ========================================================= -->
+  <section class="store-hero">
+    <app-faulty-terminal [brightness]="0.62" [timeScale]="0.55" [scanlineIntensity]="0.3" [glitchAmount]="0.6" tint="#4DA3FF"></app-faulty-terminal>
+    <div class="store-hero-vignette"></div>
+    <div class="store-hero-gridline"></div>
+    <div class="store-hero-inner container">
+      <div class="store-hero-eyebrow"><span>[01] // CATALOGUE</span><span>&#8377; INR / EN-IN</span></div>
+      <h1 class="store-hero-title">DISCOVER YOUR<br><span>NEXT WORLD.</span></h1>
+      <p class="store-hero-sub">Browse the WASD terminal for new releases, build your library, and check out in Indian Rupees.</p>
+      <div class="store-hero-readout">
+        <span>TITLES</span><strong>{{ filteredGames().length }}</strong>
+        <span>IN CART</span><strong>{{ cart.count() }}</strong>
+        <span>CURRENCY</span><strong>&#8377; INR</strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="container store-body">
+
+  <!-- =========================================================
+       FEATURED SPOTLIGHT (carousel)
        ========================================================= -->
   <section class="hero-section" *ngIf="heroGame()">
+    <div class="spotlight-code"><span>[02] // FEATURED</span></div>
     <div class="hero-banner" [style.background]="heroGame().coverColor">
       <div class="hero-content">
         <div class="hero-tags">
           <span class="hero-genre">{{ heroGame().genre }}</span>
           <span class="hero-tag" *ngFor="let tag of heroGame().tags">{{ tag }}</span>
         </div>
-        <h1 class="hero-title">{{ heroGame().title }}</h1>
+        <h2 class="hero-title">{{ heroGame().title }}</h2>
         <p class="hero-desc">{{ heroGame().description }}</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" (click)="openDetail(heroGame())">View Game</button>
+          <button class="btn btn-primary" (click)="openDetail(heroGame())">View Game <span aria-hidden="true">-&gt;</span></button>
 
           <!-- Already Owned -->
           <span class="badge-owned" *ngIf="isOwned(heroGame().id)">[ALREADY OWNED]</span>
@@ -71,14 +93,25 @@
        CATEGORY FILTER
        ========================================================= -->
   <section class="filter-section">
-    <!-- Row 1: Title + Game Count + Active Query Badge -->
+    <!-- Row 1: Section code + Title + Game Count + Active Query Badge -->
     <div class="section-header">
-      <div class="section-header-left">
+      <!-- Default browse header -->
+      <div class="section-header-left" *ngIf="!searchQuery()">
+        <span class="section-code">[03] // BROWSE</span>
         <h2 class="section-title">Browse Games</h2>
         <span class="game-count">{{ filteredGames().length }} titles</span>
-        <span class="search-active-badge" *ngIf="searchQuery()">
-          "{{ searchQuery() }}" <button class="badge-clear" (click)="clearSearch()">&#10005;</button>
+      </div>
+
+      <!-- Search-results header (shown while a query is active) -->
+      <div class="section-header-left search-results-header" *ngIf="searchQuery()">
+        <span class="section-code">[03] // SEARCH RESULTS</span>
+        <h2 class="section-title">
+          Results for <span class="search-term">"{{ searchQuery() }}"</span>
+        </h2>
+        <span class="game-count" [class.game-count--zero]="filteredGames().length === 0">
+          {{ filteredGames().length }} {{ filteredGames().length === 1 ? 'match' : 'matches' }}
         </span>
+        <button class="badge-clear-inline" (click)="clearSearch()" title="Clear search">&#10005; CLEAR SEARCH</button>
       </div>
     </div>
 
@@ -140,11 +173,22 @@
       </button>
     </div>
 
-    <!-- No Results State -->
+    <!-- No Results State — terminal panel -->
     <div class="search-no-results" *ngIf="filteredGames().length === 0">
-      <span class="no-results-icon">&#128269;</span>
-      <p>No games match your current filters.</p>
-      <button class="btn btn-secondary btn-sm" (click)="clearSearch()">Clear All Filters</button>
+      <span class="no-results-code">SYSTEM // NO MATCH</span>
+      <p class="no-results-headline" *ngIf="searchQuery()">
+        NO TITLES FOUND FOR "{{ searchQuery() }}"
+      </p>
+      <p class="no-results-headline" *ngIf="!searchQuery()">
+        NO TITLES MATCH THE CURRENT FILTERS
+      </p>
+      <p class="no-results-sub">Try a different search term, or reset the catalogue filters.</p>
+      <div class="no-results-actions">
+        <button class="btn btn-primary" (click)="clearSearch()">
+          RESET SEARCH <span aria-hidden="true">-&gt;</span>
+        </button>
+        <button class="btn btn-secondary" (click)="clearSearch()">BROWSE ALL</button>
+      </div>
     </div>
   </section>
 
@@ -157,9 +201,13 @@
       *ngFor="let game of filteredGames()"
       (click)="openDetail(game)">
 
+      <!-- Top accent rule -->
+      <div class="game-rule"></div>
+
       <!-- Cover art (gradient placeholder) -->
       <div class="game-cover" [style.background]="game.coverColor">
         <span class="game-cover-genre">{{ game.genre }}</span>
+        <span class="badge-owned-sm game-cover-owned" *ngIf="isOwned(game.id)">[OWNED]</span>
       </div>
 
       <!-- Card body -->
@@ -212,6 +260,7 @@
     </div>
   </section>
 
+  </div>
 </div>
 
 <!-- ============================================================
@@ -277,7 +326,7 @@
 
         <!-- Report / Raise Complaint for this game -->
         <button class="btn btn-ghost" (click)="reportGame(detailGame()!)" title="Report an issue or request a refund for this title">
-          &#9888; Raise Complaint
+          Raise Complaint
         </button>
 
         <!-- Already Owned state -->
@@ -403,7 +452,7 @@
             class="btn btn-buy-now buynow-confirm-btn"
             (click)="confirmBuyNow()"
             [disabled]="buyNowPending()">
-            <span *ngIf="!buyNowPending()">&#10003; Confirm Purchase</span>
+            <span *ngIf="!buyNowPending()">Confirm Purchase</span>
             <span *ngIf="buyNowPending()" class="buynow-spinner">Processing…</span>
           </button>
         </div>

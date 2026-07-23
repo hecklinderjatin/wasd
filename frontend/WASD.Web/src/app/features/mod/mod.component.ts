@@ -3,11 +3,12 @@ import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { PendingReviewItem, ModReviewStatus, MOCK_MOD_REVIEWS, PEGI_OPTIONS } from './mod.data';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 
 @Component({
   selector: 'app-mod',
   standalone: true,
-  imports: [CommonModule, DatePipe, CurrencyPipe, FormsModule],
+  imports: [CommonModule, DatePipe, CurrencyPipe, FormsModule, FaultyTerminalComponent],
   templateUrl: './mod.component.html',
   styleUrl: './mod.component.css'
 })

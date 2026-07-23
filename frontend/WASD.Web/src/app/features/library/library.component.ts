@@ -1,8 +1,11 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { MOCK_LIBRARY, OwnedGame, PlayStatus } from './library.data';
+import { MOCK_PUBLISHED_GAMES, PublishedGame } from '../publisher/publisher.data';
 
 const STATUS_ORDER: PlayStatus[] = ['Playing', 'Completed', 'On Hold', 'Not Started'];
 
@@ -25,7 +28,7 @@ interface ApiUserGame {
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe],
+  imports: [CommonModule, DatePipe, DecimalPipe, RouterLink, FaultyTerminalComponent],
   templateUrl: './library.component.html',
   styleUrl: './library.component.css'
 })
@@ -34,6 +37,13 @@ export class LibraryComponent implements OnInit {
   private api = inject(ApiService);
 
   libraryList = signal<OwnedGame[]>(MOCK_LIBRARY);
+
+  /* Publisher role: show uploaded/published titles instead of owned games */
+  readonly isPublisher = computed(() => this.auth.currentRole() === 'Publisher');
+  publishedGames = signal<PublishedGame[]>([...MOCK_PUBLISHED_GAMES]);
+
+  readonly publishedApprovedCount = computed(() => this.publishedGames().filter(g => g.status === 'Approved').length);
+  readonly publishedPendingCount  = computed(() => this.publishedGames().filter(g => g.status === 'Pending Review').length);
 
   activeStatus = signal<PlayStatus | 'All'>('All');
   activeView   = signal<'grid' | 'list'>('grid');
@@ -84,10 +94,10 @@ export class LibraryComponent implements OnInit {
               releaseYear: 2024,
               featured: false,
               coverColor: idx % 3 === 0
-                ? 'linear-gradient(135deg, #1a0533 0%, #6d28d9 60%, #f59e0b 100%)'
+                ? 'linear-gradient(135deg, #04101F 0%, #123A66 60%, #65D9FF 100%)'
                 : idx % 3 === 1
                 ? 'linear-gradient(135deg, #0a0914 0%, #1e3a5f 60%, #3b82f6 100%)'
-                : 'linear-gradient(135deg, #0f0f0f 0%, #374151 60%, #6366f1 100%)',
+                : 'linear-gradient(135deg, #050A14 0%, #1D3554 60%, #4DA3FF 100%)',
               backendId: ug.gameId
             },
             hoursPlayed: ug.hoursPlayed,
@@ -122,6 +132,16 @@ export class LibraryComponent implements OnInit {
       'Completed':   'badge-completed',
       'On Hold':     'badge-onhold',
       'Not Started': 'badge-notstarted'
+    };
+    return map[status];
+  }
+
+  pubStatusClass(status: PublishedGame['status']): string {
+    const map: Record<PublishedGame['status'], string> = {
+      'Approved':       'badge-completed',
+      'Pending Review': 'badge-onhold',
+      'Rejected':       'badge-rejected',
+      'Draft':          'badge-notstarted'
     };
     return map[status];
   }

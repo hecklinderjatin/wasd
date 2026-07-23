@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit } from '@angular/core';
+import { Component, inject, computed, signal, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterLink, RouterLinkActive, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -27,6 +27,18 @@ export class AppComponent implements OnInit {
   showDeniedToast = false;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** True once the page is scrolled past a small threshold — shrinks the navbar */
+  readonly navScrolled = signal(false);
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const scrolled = y > 24;
+    if (scrolled !== this.navScrolled()) {
+      this.navScrolled.set(scrolled);
+    }
+  }
+
   readonly roles: UserRole[] = ['User', 'Publisher', 'Mod', 'CustomerCare', 'Admin'];
 
   readonly roleLabels: Record<UserRole, string> = {
@@ -42,8 +54,6 @@ export class AppComponent implements OnInit {
     { label: 'Library',       href: '/library',           roles: 'all' },
     { label: 'My Complaints', href: '/support/my-tickets', roles: 'all' },
     { label: 'Profile',       href: '/profile',           roles: 'all' },
-    { label: 'Sign In',       href: '/login',             roles: 'all' },
-    { label: 'Register',      href: '/signup',            roles: 'all' },
     { label: 'Publisher',     href: '/publisher',         roles: ['Publisher', 'Admin'] },
     { label: 'Mod Queue',     href: '/mod',               roles: ['Mod', 'Admin'] },
     { label: 'Support Desk',  href: '/support',           roles: ['CustomerCare', 'Admin'] },
@@ -96,6 +106,17 @@ export class AppComponent implements OnInit {
 
   isPublicHome(): boolean {
     return this.router.url === '/';
+  }
+
+  /** Auth pages (login/signup) render their own full-screen layout — hide the app chrome */
+  isAuthPage(): boolean {
+    const url = this.router.url.split('?')[0];
+    return url.startsWith('/login') || url.startsWith('/signup');
+  }
+
+  /** Show the global navbar only when it should be visible (not on home or auth pages) */
+  showChrome(): boolean {
+    return !this.isPublicHome() && !this.isAuthPage();
   }
 
   private triggerDeniedToast(): void {

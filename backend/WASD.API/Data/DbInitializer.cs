@@ -6,6 +6,8 @@ namespace WASD.API.Data;
 
 public static class DbInitializer
 {
+    private const string DefaultPassword = "Password123!";
+
     public static async Task SeedDataAsync(IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
@@ -13,328 +15,423 @@ public static class DbInitializer
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        // Ensure database is created
         await context.Database.EnsureCreatedAsync();
 
-        // 1. Seed Roles
+        // ------------------------------------------------------------------
+        // 0. WIPE existing domain data so we can refill with fresh relations
+        // ------------------------------------------------------------------
+        context.OrderItems.RemoveRange(context.OrderItems);
+        context.Orders.RemoveRange(context.Orders);
+        context.GameReviews.RemoveRange(context.GameReviews);
+        context.UserGames.RemoveRange(context.UserGames);
+        context.TicketMessages.RemoveRange(context.TicketMessages);
+        context.SupportTickets.RemoveRange(context.SupportTickets);
+        context.Games.RemoveRange(context.Games);
+        await context.SaveChangesAsync();
+
+        // Remove all existing (seeded/registered) users so we start clean
+        foreach (var existing in userManager.Users.ToList())
+        {
+            await userManager.DeleteAsync(existing);
+        }
+
+        // ------------------------------------------------------------------
+        // 1. Roles
+        // ------------------------------------------------------------------
         string[] roleNames = { "Admin", "Mod", "Publisher", "CustomerCare", "User" };
         foreach (var roleName in roleNames)
         {
             if (!await roleManager.RoleExistsAsync(roleName))
-            {
                 await roleManager.CreateAsync(new IdentityRole(roleName));
-            }
         }
 
-        // 2. Seed Demo Accounts
-        var defaultPassword = "Password123!";
+        // ==================================================================
+        // 2. ADMIN (1)
+        // ==================================================================
+        var admin = await CreateUser(userManager, "Admin",
+            email: "admin@wasd.com",
+            fullName: "Rohan Mehta",
+            bio: "Chief Platform Operations Administrator",
+            avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+            wallet: 0m);
 
-        // Admin Persona
-        var adminUser = await userManager.FindByEmailAsync("admin@wasd.com");
-        if (adminUser == null)
+        // ==================================================================
+        // 3. MODERATORS (2)
+        // ==================================================================
+        var mod1 = await CreateUser(userManager, "Mod",
+            email: "priya.mod@wasd.com",
+            fullName: "Priya Nair",
+            bio: "Lead Content Approver & Age-Rating Specialist",
+            avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+            wallet: 0m);
+
+        var mod2 = await CreateUser(userManager, "Mod",
+            email: "arjun.mod@wasd.com",
+            fullName: "Arjun Iyer",
+            bio: "Content Safety & Compliance Moderator",
+            avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
+            wallet: 0m);
+
+        // ==================================================================
+        // 4. CUSTOMER CARE (2)
+        // ==================================================================
+        var care1 = await CreateUser(userManager, "CustomerCare",
+            email: "sneha.care@wasd.com",
+            fullName: "Sneha Kapoor",
+            bio: "WASD Customer Satisfaction Specialist",
+            avatar: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=150&auto=format&fit=crop&q=80",
+            wallet: 0m);
+
+        var care2 = await CreateUser(userManager, "CustomerCare",
+            email: "vikram.care@wasd.com",
+            fullName: "Vikram Rao",
+            bio: "Billing & Refunds Support Associate",
+            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
+            wallet: 0m);
+
+        // ==================================================================
+        // 5. PUBLISHERS (5) — studios
+        // ==================================================================
+        var pub1 = await CreateUser(userManager, "Publisher",
+            email: "studio@apexgames.com", fullName: "Apex Game Studios",
+            bio: "Independent AAA & indie game creator based in Bengaluru.",
+            avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80",
+            wallet: 8420.00m, publisherFeePaid: true);
+
+        var pub2 = await CreateUser(userManager, "Publisher",
+            email: "hello@nebulaforge.com", fullName: "NebulaForge Interactive",
+            bio: "Sci-fi and strategy specialists. Building worlds beyond the stars.",
+            avatar: "https://images.unsplash.com/photo-1614680376593-902f74cf0d41?w=150&auto=format&fit=crop&q=80",
+            wallet: 5130.00m, publisherFeePaid: true);
+
+        var pub3 = await CreateUser(userManager, "Publisher",
+            email: "team@pixelmonk.com", fullName: "PixelMonk Studios",
+            bio: "Hand-crafted pixel-art indies with heart.",
+            avatar: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=150&auto=format&fit=crop&q=80",
+            wallet: 2260.00m, publisherFeePaid: true);
+
+        var pub4 = await CreateUser(userManager, "Publisher",
+            email: "contact@ironcladgames.com", fullName: "Ironclad Games",
+            bio: "Hardcore action and mecha combat experiences.",
+            avatar: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=80",
+            wallet: 3980.00m, publisherFeePaid: true);
+
+        var pub5 = await CreateUser(userManager, "Publisher",
+            email: "studio@lumenplay.com", fullName: "LumenPlay Interactive",
+            bio: "Cozy, atmospheric, and narrative-driven games.",
+            avatar: "https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=150&auto=format&fit=crop&q=80",
+            wallet: 1740.00m, publisherFeePaid: true);
+
+        // ==================================================================
+        // 6. GAMERS (5)
+        // ==================================================================
+        var gamer1 = await CreateUser(userManager, "User",
+            email: "aarav.gamer@wasd.com", fullName: "Aarav Sharma",
+            bio: "Hardcore RPG & soulslike grinder.",
+            avatar: "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150&auto=format&fit=crop&q=80",
+            wallet: 220.50m, hours: 312, lastGame: "Cyberpunk Horizon 2099");
+
+        var gamer2 = await CreateUser(userManager, "User",
+            email: "diya.gamer@wasd.com", fullName: "Diya Patel",
+            bio: "Cozy games and story-rich adventures fan.",
+            avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+            wallet: 90.00m, hours: 128, lastGame: "Lanterns of Yara");
+
+        var gamer3 = await CreateUser(userManager, "User",
+            email: "kabir.gamer@wasd.com", fullName: "Kabir Singh",
+            bio: "Competitive FPS and racing enthusiast.",
+            avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+            wallet: 45.75m, hours: 204, lastGame: "Neon Velocity: Drift Protocol");
+
+        var gamer4 = await CreateUser(userManager, "User",
+            email: "ananya.gamer@wasd.com", fullName: "Ananya Reddy",
+            bio: "Strategy and simulation min-maxer.",
+            avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&auto=format&fit=crop&q=80",
+            wallet: 610.00m, hours: 421, lastGame: "Stellar Odyssey: Infinite Galaxy");
+
+        var gamer5 = await CreateUser(userManager, "User",
+            email: "ishaan.gamer@wasd.com", fullName: "Ishaan Gupta",
+            bio: "Indie explorer, roguelike deckbuilder addict.",
+            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+            wallet: 15.00m, hours: 76, lastGame: "Pixel Dungeon Tactics");
+
+        // ==================================================================
+        // 7. GAMES (each publisher: 2-4 titles, mix of statuses)
+        // ==================================================================
+        var games = new List<Game>();
+
+        // --- Apex Game Studios (4 games) ---
+        games.Add(MakeGame("Cyberpunk Horizon 2099",
+            "An open-world action RPG set in a neon megacity where cybernetic implants reshape human destiny.",
+            "RPG", 3799m, "PEGI 18", pub1, GameStatus.Approved, mod1.FullName,
+            "Approved by Priya Nair. Meets content and quality guidelines.", 4.8, 142, 380,
+            "photo-1542751371-adc38448a05e"));
+        games.Add(MakeGame("Elden Realm: Shadow Chronicles",
+            "Journey across a shattered dark-fantasy kingdom, mastering tactical spellcraft and blade combat.",
+            "Action", 2999m, "PEGI 16", pub1, GameStatus.Approved, mod1.FullName,
+            "Approved for PEGI 16 fantasy violence.", 4.9, 210, 520,
+            "photo-1518709268805-4e9042af9f23"));
+        games.Add(MakeGame("Mecha Assault: Steel Vanguard",
+            "Pilot customised giant mechs in 6v6 tactical arena battles across destructible cities.",
+            "Action", 2499m, "PEGI 16", pub1, GameStatus.PendingReview, null,
+            "Submitted by publisher, awaiting Mod approval.", 0, 0, 0,
+            "photo-1607604276583-eef5d076aa5f"));
+        games.Add(MakeGame("Apex Arena: Rift Wars",
+            "Fast-paced hero shooter with destructible arenas and ranked seasons.",
+            "Action", 1999m, "PEGI 16", pub1, GameStatus.Rejected, mod2.FullName,
+            "Rejected: server-side crash on match start. Resubmit after stability fixes.", 0, 0, 0,
+            "photo-1552820728-8b83bb6b773f"));
+
+        // --- NebulaForge Interactive (3 games) ---
+        games.Add(MakeGame("Stellar Odyssey: Infinite Galaxy",
+            "Command your fleet, mine asteroid belts, and build interstellar trade routes.",
+            "Strategy", 3299m, "PEGI 7", pub2, GameStatus.Approved, mod2.FullName,
+            "Approved for all audiences.", 4.6, 89, 240,
+            "photo-1614728894747-a83421e2b9c9"));
+        games.Add(MakeGame("Quantum Siege",
+            "Real-time strategy with time-manipulation mechanics and asymmetric factions.",
+            "Strategy", 2799m, "PEGI 12", pub2, GameStatus.Approved, mod1.FullName,
+            "Approved PEGI 12.", 4.5, 61, 155,
+            "photo-1451187580459-43490279c0fa"));
+        games.Add(MakeGame("Void Frontier",
+            "Survival sim on a hostile alien world. Terraform, defend, and expand.",
+            "Simulation", 2299m, "PEGI 12", pub2, GameStatus.PendingReview, null,
+            "Awaiting mod review of survival difficulty balance.", 0, 0, 0,
+            "photo-1462331940025-496dfbfc7564"));
+
+        // --- PixelMonk Studios (2 games) ---
+        games.Add(MakeGame("Pixel Dungeon Tactics",
+            "Turn-based rogue-like deckbuilder. Craft your deck and conquer procedural dungeons.",
+            "Indie", 1299m, "PEGI 12", pub3, GameStatus.Approved, mod1.FullName,
+            "Approved PEGI 12.", 4.7, 115, 310,
+            "photo-1550745165-9bc0b252726f"));
+        games.Add(MakeGame("Chrono Legends: Time Rift",
+            "Manipulate time to solve mind-bending multi-dimensional puzzles.",
+            "Indie", 1599m, "PEGI 12", pub3, GameStatus.PendingReview, null,
+            "Submitted, pending Mod approval.", 0, 0, 0,
+            "photo-1579373903781-fd5c0c30c4cd"));
+
+        // --- Ironclad Games (3 games) ---
+        games.Add(MakeGame("Neon Velocity: Drift Protocol",
+            "High-octane arcade racing with synthwave beats and customisable hover-cars.",
+            "Racing", 1899m, "PEGI 3", pub4, GameStatus.Approved, mod2.FullName,
+            "Approved PEGI 3, suitable for all.", 4.4, 64, 180,
+            "photo-1511512578047-dfb367046420"));
+        games.Add(MakeGame("Ironblood Gauntlet",
+            "Brutal boss-rush action with weighty melee combat.",
+            "Action", 2199m, "PEGI 18", pub4, GameStatus.Approved, mod1.FullName,
+            "Approved PEGI 18 for intense violence.", 4.6, 98, 205,
+            "photo-1493711662062-fa541adb3fc8"));
+        games.Add(MakeGame("Titan Breach",
+            "Co-op mech defence against colossal kaiju.",
+            "Action", 2599m, "PEGI 16", pub4, GameStatus.Rejected, mod2.FullName,
+            "Rejected: incomplete localisation and placeholder audio assets.", 0, 0, 0,
+            "photo-1560253023-3ec5d502959f"));
+
+        // --- LumenPlay Interactive (2 games) ---
+        games.Add(MakeGame("Lanterns of Yara",
+            "A cozy narrative adventure about rebuilding a village of lantern-keepers.",
+            "Adventure", 1499m, "PEGI 7", pub5, GameStatus.Approved, mod1.FullName,
+            "Approved PEGI 7. Wholesome and well-crafted.", 4.9, 176, 420,
+            "photo-1441974231531-c6227db76b6e"));
+        games.Add(MakeGame("Tidewalker",
+            "Explore a hand-painted island as the sea reveals its secrets.",
+            "Adventure", 1799m, "PEGI 7", pub5, GameStatus.PendingReview, null,
+            "Awaiting review of accessibility options.", 0, 0, 0,
+            "photo-1505142468610-359e7d316be0"));
+
+        await context.Games.AddRangeAsync(games);
+        await context.SaveChangesAsync();
+
+        // Convenience lookups
+        Game G(string title) => games.First(g => g.Title == title);
+
+        // ==================================================================
+        // 8. USER LIBRARIES (owned games)
+        // ==================================================================
+        var libraries = new List<UserGame>
         {
-            adminUser = new ApplicationUser
-            {
-                UserName = "admin@wasd.com",
-                Email = "admin@wasd.com",
-                FullName = "WASD System Admin",
-                AvatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-                Bio = "Chief Platform Operations Administrator",
-                EmailConfirmed = true,
-                WalletBalance = 9999.00m,
-                IsPublisherFeePaid = true
-            };
-            await userManager.CreateAsync(adminUser, defaultPassword);
-            await userManager.AddToRoleAsync(adminUser, "Admin");
-        }
+            // Aarav — RPG grinder
+            Own(gamer1, G("Cyberpunk Horizon 2099"), 146, -2, true),
+            Own(gamer1, G("Elden Realm: Shadow Chronicles"), 92, -1, true),
+            Own(gamer1, G("Ironblood Gauntlet"), 41, -6, false),
+            // Diya — cozy/story
+            Own(gamer2, G("Lanterns of Yara"), 63, -3, true),
+            Own(gamer2, G("Chrono Legends: Time Rift"), 12, -10, false),
+            // Kabir — FPS/racing
+            Own(gamer3, G("Neon Velocity: Drift Protocol"), 88, -1, true),
+            Own(gamer3, G("Apex Arena: Rift Wars"), 5, -30, false),
+            // Ananya — strategy
+            Own(gamer4, G("Stellar Odyssey: Infinite Galaxy"), 210, -4, true),
+            Own(gamer4, G("Quantum Siege"), 74, -2, true),
+            Own(gamer4, G("Cyberpunk Horizon 2099"), 33, -14, false),
+            // Ishaan — indies
+            Own(gamer5, G("Pixel Dungeon Tactics"), 51, -1, true),
+            Own(gamer5, G("Lanterns of Yara"), 19, -7, false),
+        };
+        await context.UserGames.AddRangeAsync(libraries);
 
-        // Moderator Persona
-        var modUser = await userManager.FindByEmailAsync("mod@wasd.com");
-        if (modUser == null)
+        // ==================================================================
+        // 9. REVIEWS
+        // ==================================================================
+        var reviews = new List<GameReview>
         {
-            modUser = new ApplicationUser
-            {
-                UserName = "mod@wasd.com",
-                Email = "mod@wasd.com",
-                FullName = "Alex ModVanguard",
-                AvatarUrl = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-                Bio = "Lead Content Approver & Age Rating Specialist",
-                EmailConfirmed = true,
-                WalletBalance = 500.00m,
-                IsPublisherFeePaid = false
-            };
-            await userManager.CreateAsync(modUser, defaultPassword);
-            await userManager.AddToRoleAsync(modUser, "Mod");
-        }
+            Review(G("Cyberpunk Horizon 2099"), gamer1, 5, "Absolute masterpiece. Visuals are stunning and it runs buttery smooth.", -5),
+            Review(G("Cyberpunk Horizon 2099"), gamer4, 4, "Great world, a few bugs in the late game but worth it.", -2),
+            Review(G("Elden Realm: Shadow Chronicles"), gamer1, 5, "Challenging bosses and rich lore. 10/10 for RPG fans.", -3),
+            Review(G("Stellar Odyssey: Infinite Galaxy"), gamer4, 5, "Best space 4X in years. Sank 200 hours already.", -8),
+            Review(G("Neon Velocity: Drift Protocol"), gamer3, 4, "Soundtrack slaps. Drifting feels amazing on controller.", -1),
+            Review(G("Lanterns of Yara"), gamer2, 5, "So cozy and heartfelt. Cried a little, no regrets.", -4),
+            Review(G("Pixel Dungeon Tactics"), gamer5, 5, "Endlessly replayable. The deckbuilding is razor-sharp.", -6),
+        };
+        await context.GameReviews.AddRangeAsync(reviews);
 
-        // Publisher Persona
-        var publisherUser = await userManager.FindByEmailAsync("publisher@wasd.com");
-        if (publisherUser == null)
+        // ==================================================================
+        // 10. SUPPORT TICKETS (linked to gamers + assigned to care staff)
+        // ==================================================================
+        var tickets = new List<SupportTicket>
         {
-            publisherUser = new ApplicationUser
+            new SupportTicket
             {
-                UserName = "publisher@wasd.com",
-                Email = "publisher@wasd.com",
-                FullName = "Apex Game Studios",
-                AvatarUrl = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
-                Bio = "Independent AAA & Indie Game Creator",
-                EmailConfirmed = true,
-                WalletBalance = 2450.00m,
-                IsPublisherFeePaid = true
-            };
-            await userManager.CreateAsync(publisherUser, defaultPassword);
-            await userManager.AddToRoleAsync(publisherUser, "Publisher");
-        }
-
-        // Customer Care Persona
-        var supportUser = await userManager.FindByEmailAsync("support@wasd.com");
-        if (supportUser == null)
-        {
-            supportUser = new ApplicationUser
-            {
-                UserName = "support@wasd.com",
-                Email = "support@wasd.com",
-                FullName = "Sarah SupportHero",
-                AvatarUrl = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-                Bio = "WASD Customer Satisfaction Specialist",
-                EmailConfirmed = true,
-                WalletBalance = 100.00m,
-                IsPublisherFeePaid = false
-            };
-            await userManager.CreateAsync(supportUser, defaultPassword);
-            await userManager.AddToRoleAsync(supportUser, "CustomerCare");
-        }
-
-        // End User Persona
-        var endUser = await userManager.FindByEmailAsync("user@wasd.com");
-        if (endUser == null)
-        {
-            endUser = new ApplicationUser
-            {
-                UserName = "user@wasd.com",
-                Email = "user@wasd.com",
-                FullName = "Jordan ProGamer",
-                AvatarUrl = "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150&auto=format&fit=crop&q=80",
-                Bio = "Hardcore RPG & Strategy Gamer",
-                EmailConfirmed = true,
-                WalletBalance = 175.50m,
-                HoursPlayedTotal = 148,
-                LastPlayedGameTitle = "Cyberpunk Horizon 2099",
-                IsPublisherFeePaid = false
-            };
-            await userManager.CreateAsync(endUser, defaultPassword);
-            await userManager.AddToRoleAsync(endUser, "User");
-        }
-
-        // 3. Seed Sample Games
-        if (!await context.Games.AnyAsync())
-        {
-            var pubId = publisherUser.Id;
-            var sampleGames = new List<Game>
-            {
-                new Game
-                {
-                    Title = "Cyberpunk Horizon 2099",
-                    Description = "An open-world action RPG set in a futuristic neon metropolis where high-tech implants reshape human destiny.",
-                    Category = "RPG",
-                    Price = 59.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.Approved,
-                    AgeRating = "PEGI 18",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 4.8,
-                    ReviewCount = 142,
-                    TotalSalesCount = 380,
-                    ModNotes = "Approved by Alex ModVanguard. Meets all quality and content compliance guidelines."
-                },
-                new Game
-                {
-                    Title = "Elden Realm: Shadow Chronicles",
-                    Description = "Journey across a shattered dark fantasy kingdom. Master tactical spellcraft and blade combat against mythical leviathans.",
-                    Category = "Action",
-                    Price = 49.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.Approved,
-                    AgeRating = "PEGI 16",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 4.9,
-                    ReviewCount = 210,
-                    TotalSalesCount = 520,
-                    ModNotes = "Approved for PEGI 16 fantasy violence."
-                },
-                new Game
-                {
-                    Title = "Stellar Odyssey: Infinite Galaxy",
-                    Description = "Command your fleet, mine asteroid belts, and establish interstellar trade routes in this massive space simulation sandbox.",
-                    Category = "Strategy",
-                    Price = 39.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.Approved,
-                    AgeRating = "PEGI 7",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 4.6,
-                    ReviewCount = 89,
-                    TotalSalesCount = 240,
-                    ModNotes = "Approved for all audiences."
-                },
-                new Game
-                {
-                    Title = "Neon Velocity: Drift Protocol",
-                    Description = "High-octane arcade racing with dynamic synthwave beats, customizable hover-cars, and intense online tournaments.",
-                    Category = "Racing",
-                    Price = 24.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.Approved,
-                    AgeRating = "PEGI 3",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 4.4,
-                    ReviewCount = 64,
-                    TotalSalesCount = 180,
-                    ModNotes = "Approved PEGI 3 suitable for all."
-                },
-                new Game
-                {
-                    Title = "Pixel Dungeon Tactics",
-                    Description = "Challenging turn-based rogue-like deckbuilder. Craft your deck, uncover legendary relics, and conquer procedurally generated dungeons.",
-                    Category = "Indie",
-                    Price = 14.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.Approved,
-                    AgeRating = "PEGI 12",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 4.7,
-                    ReviewCount = 115,
-                    TotalSalesCount = 310,
-                    ModNotes = "Approved PEGI 12."
-                },
-                new Game
-                {
-                    Title = "Mecha Assault: Steel Vanguard",
-                    Description = "Pilot customized giant mechs in intense 6v6 tactical arena battles across destructible futuristic cities.",
-                    Category = "Action",
-                    Price = 34.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.PendingReview,
-                    AgeRating = "PEGI 16",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 0,
-                    ReviewCount = 0,
-                    TotalSalesCount = 0,
-                    ModNotes = "Pending review by Moderator."
-                },
-                new Game
-                {
-                    Title = "Chrono Legends: Time Rift",
-                    Description = "Manipulate time to solve mind-bending multi-dimensional puzzles and alter past historical events.",
-                    Category = "Indie",
-                    Price = 19.99m,
-                    CoverUrl = "https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=600&auto=format&fit=crop&q=80",
-                    BannerUrl = "https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=1200&auto=format&fit=crop&q=80",
-                    TrailerUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                    Status = GameStatus.PendingReview,
-                    AgeRating = "PEGI 12",
-                    PublisherId = pubId,
-                    PublisherName = "Apex Game Studios",
-                    AverageRating = 0,
-                    ReviewCount = 0,
-                    TotalSalesCount = 0,
-                    ModNotes = "Submitted by publisher, awaiting Mod approval."
-                }
-            };
-
-            await context.Games.AddRangeAsync(sampleGames);
-            await context.SaveChangesAsync();
-
-            // 4. Seed User Owned Games (User Library)
-            var cyberpunkGame = sampleGames.First(g => g.Title == "Cyberpunk Horizon 2099");
-            var eldenGame = sampleGames.First(g => g.Title == "Elden Realm: Shadow Chronicles");
-
-            await context.UserGames.AddRangeAsync(
-                new UserGame
-                {
-                    UserId = endUser.Id,
-                    GameId = cyberpunkGame.Id,
-                    HoursPlayed = 86,
-                    LastPlayed = DateTime.UtcNow.AddHours(-2),
-                    IsLiked = true
-                },
-                new UserGame
-                {
-                    UserId = endUser.Id,
-                    GameId = eldenGame.Id,
-                    HoursPlayed = 62,
-                    LastPlayed = DateTime.UtcNow.AddDays(-1),
-                    IsLiked = true
-                }
-            );
-
-            // 5. Seed Reviews
-            await context.GameReviews.AddRangeAsync(
-                new GameReview
-                {
-                    GameId = cyberpunkGame.Id,
-                    UserId = endUser.Id,
-                    UserName = endUser.FullName,
-                    UserAvatar = endUser.AvatarUrl,
-                    Rating = 5,
-                    Comment = "Absolute masterpiece! Visuals are stunning and performance on WASD platform is buttery smooth.",
-                    CreatedAt = DateTime.UtcNow.AddDays(-5)
-                },
-                new GameReview
-                {
-                    GameId = eldenGame.Id,
-                    UserId = endUser.Id,
-                    UserName = endUser.FullName,
-                    UserAvatar = endUser.AvatarUrl,
-                    Rating = 5,
-                    Comment = "Challenging boss fights and rich lore. 10/10 recommended for RPG lovers!",
-                    CreatedAt = DateTime.UtcNow.AddDays(-3)
-                }
-            );
-
-            // 6. Seed Support Tickets
-            var sampleTicket = new SupportTicket
-            {
-                UserId = endUser.Id,
-                UserName = endUser.FullName,
-                UserEmail = endUser.Email!,
-                Subject = "Query regarding wallet balance refund request",
-                Status = TicketStatus.Open,
-                CreatedAt = DateTime.UtcNow.AddHours(-6),
-                UpdatedAt = DateTime.UtcNow.AddHours(-6),
+                UserId = gamer1.Id, UserName = gamer1.FullName, UserEmail = gamer1.Email!,
+                Subject = "Duplicate purchase — refund request", GameTitle = "Ironblood Gauntlet",
+                Category = "Refund Request", Priority = "High",
+                AssignedAgentId = care2.Id, AssignedAgentName = care2.FullName,
+                Status = TicketStatus.InProgress,
+                CreatedAt = DateTime.UtcNow.AddDays(-2), UpdatedAt = DateTime.UtcNow.AddHours(-5),
                 Messages = new List<TicketMessage>
                 {
-                    new TicketMessage
-                    {
-                        SenderId = endUser.Id,
-                        SenderName = endUser.FullName,
-                        SenderRole = "User",
-                        Message = "Hi Support Team, I accidentally purchased a duplicate item in game store. Can I request wallet credit reversal?",
-                        SentAt = DateTime.UtcNow.AddHours(-6)
-                    }
+                    Msg(gamer1, "User", "I accidentally bought Ironblood Gauntlet twice. Can I get a wallet reversal for one?", -2, TimeUnit.Days),
+                    Msg(care2, "CustomerCare", "Hi Aarav, confirmed the duplicate order. Processing a wallet credit of ₹2,199 now.", -5, TimeUnit.Hours),
                 }
-            };
+            },
+            new SupportTicket
+            {
+                UserId = gamer3.Id, UserName = gamer3.FullName, UserEmail = gamer3.Email!,
+                Subject = "Game crashes on launch", GameTitle = "Apex Arena: Rift Wars",
+                Category = "Technical Issue", Priority = "Urgent",
+                AssignedAgentId = care1.Id, AssignedAgentName = care1.FullName,
+                Status = TicketStatus.Open,
+                CreatedAt = DateTime.UtcNow.AddHours(-6), UpdatedAt = DateTime.UtcNow.AddHours(-6),
+                Messages = new List<TicketMessage>
+                {
+                    Msg(gamer3, "User", "Apex Arena crashes to desktop the moment a match starts. Reinstalled twice.", -6, TimeUnit.Hours),
+                }
+            },
+            new SupportTicket
+            {
+                UserId = gamer2.Id, UserName = gamer2.FullName, UserEmail = gamer2.Email!,
+                Subject = "Wallet recharge not reflecting", GameTitle = "",
+                Category = "Billing Issue", Priority = "Medium",
+                AssignedAgentId = care2.Id, AssignedAgentName = care2.FullName,
+                Status = TicketStatus.Resolved,
+                CreatedAt = DateTime.UtcNow.AddDays(-6), UpdatedAt = DateTime.UtcNow.AddDays(-5),
+                Messages = new List<TicketMessage>
+                {
+                    Msg(gamer2, "User", "I recharged ₹500 but my balance didn't update.", -6, TimeUnit.Days),
+                    Msg(care2, "CustomerCare", "Synced your payment — ₹500 has been credited. Apologies for the delay!", -5, TimeUnit.Days),
+                    Msg(gamer2, "User", "Got it, thank you!", -5, TimeUnit.Days),
+                }
+            },
+        };
+        await context.SupportTickets.AddRangeAsync(tickets);
 
-            await context.SupportTickets.AddAsync(sampleTicket);
-            await context.SaveChangesAsync();
-        }
+        await context.SaveChangesAsync();
+    }
+
+    // ---------------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------------
+    private static async Task<ApplicationUser> CreateUser(
+        UserManager<ApplicationUser> userManager, string role,
+        string email, string fullName, string bio, string avatar,
+        decimal wallet, bool publisherFeePaid = false,
+        int hours = 0, string lastGame = "None")
+    {
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FullName = fullName,
+            Bio = bio,
+            AvatarUrl = avatar,
+            EmailConfirmed = true,
+            WalletBalance = wallet,
+            IsPublisherFeePaid = publisherFeePaid,
+            HoursPlayedTotal = hours,
+            LastPlayedGameTitle = lastGame
+        };
+        await userManager.CreateAsync(user, DefaultPassword);
+        await userManager.AddToRoleAsync(user, role);
+        return user;
+    }
+
+    private static Game MakeGame(
+        string title, string desc, string category, decimal price, string ageRating,
+        ApplicationUser publisher, GameStatus status, string? approverName, string? modNotes,
+        double avgRating, int reviewCount, int sales, string unsplashId)
+    {
+        return new Game
+        {
+            Title = title,
+            Description = desc,
+            Category = category,
+            Price = price,
+            AgeRating = ageRating,
+            PublisherId = publisher.Id,
+            PublisherName = publisher.FullName,
+            Status = status,
+            ModNotes = modNotes,
+            AverageRating = avgRating,
+            ReviewCount = reviewCount,
+            TotalSalesCount = sales,
+            CoverUrl = $"https://images.unsplash.com/{unsplashId}?w=600&auto=format&fit=crop&q=80",
+            BannerUrl = $"https://images.unsplash.com/{unsplashId}?w=1200&auto=format&fit=crop&q=80",
+            CreatedAt = DateTime.UtcNow.AddDays(-Random.Shared.Next(5, 120))
+        };
+    }
+
+    private static UserGame Own(ApplicationUser user, Game game, int hours, int lastPlayedDaysAgo, bool liked)
+    {
+        return new UserGame
+        {
+            UserId = user.Id,
+            GameId = game.Id,
+            HoursPlayed = hours,
+            LastPlayed = DateTime.UtcNow.AddDays(lastPlayedDaysAgo),
+            IsLiked = liked,
+            PurchaseDate = DateTime.UtcNow.AddDays(lastPlayedDaysAgo - Random.Shared.Next(1, 30))
+        };
+    }
+
+    private static GameReview Review(Game game, ApplicationUser user, int rating, string comment, int daysAgo)
+    {
+        return new GameReview
+        {
+            GameId = game.Id,
+            UserId = user.Id,
+            UserName = user.FullName,
+            UserAvatar = user.AvatarUrl,
+            Rating = rating,
+            Comment = comment,
+            CreatedAt = DateTime.UtcNow.AddDays(daysAgo)
+        };
+    }
+
+    private enum TimeUnit { Hours, Days }
+
+    private static TicketMessage Msg(ApplicationUser sender, string role, string message, int ago, TimeUnit unit)
+    {
+        var sentAt = unit == TimeUnit.Days
+            ? DateTime.UtcNow.AddDays(ago)
+            : DateTime.UtcNow.AddHours(ago);
+        return new TicketMessage
+        {
+            SenderId = sender.Id,
+            SenderName = sender.FullName,
+            SenderRole = role,
+            Message = message,
+            SentAt = sentAt
+        };
     }
 }

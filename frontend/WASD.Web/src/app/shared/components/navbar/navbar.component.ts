@@ -144,7 +144,7 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
       font-size: var(--text-xs);
       font-weight: 700;
       letter-spacing: 0.1em;
-      color: var(--color-accent-pink);
+      color: var(--color-accent-bright);
     }
 
     .nav-links {
@@ -171,7 +171,7 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
 
     .nav-search-wrap:focus-within {
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+      box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.18);
     }
 
     .nav-search-icon {
@@ -206,7 +206,7 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
       border-radius: 50%;
     }
 
-    .nav-search-clear:hover { color: var(--color-danger, #EF4444); }
+    .nav-search-clear:hover { color: var(--color-danger, #FF6868); }
 
     .nav-link {
       color: var(--color-fg);
@@ -224,11 +224,11 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
     }
 
     .nav-link:hover {
-      color: var(--color-accent-pink);
+      color: var(--color-accent-bright);
     }
 
     .nav-link.active {
-      color: var(--color-accent-pink);
+      color: var(--color-accent-bright);
       border-bottom-color: var(--color-accent);
     }
 
@@ -270,15 +270,15 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
       letter-spacing: 0.08em;
       border: 1px solid var(--color-border);
       background-color: var(--color-card);
-      color: var(--color-accent-lavender);
+      color: var(--color-accent);
     }
 
     .logout-btn {
       height: 36px;
       padding: 0 var(--space-3);
       background-color: transparent;
-      color: var(--color-danger, #EF4444);
-      border: 1px solid var(--color-danger, #EF4444);
+      color: var(--color-danger, #FF6868);
+      border: 1px solid var(--color-danger, #FF6868);
       font-family: var(--font-mono, monospace);
       font-size: var(--text-xs);
       font-weight: 800;
@@ -289,7 +289,7 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
     }
 
     .logout-btn:hover {
-      background-color: var(--color-danger, #EF4444);
+      background-color: var(--color-danger, #FF6868);
       color: #FFFFFF;
     }
 
@@ -309,9 +309,9 @@ import { StoreSearchService } from '../../../core/services/store-search.service'
     }
 
     .theme-toggle-btn:hover {
-      background-color: var(--color-accent-pink);
+      background-color: var(--color-accent-bright);
       color: #000000;
-      border-color: var(--color-accent-pink);
+      border-color: var(--color-accent-bright);
     }
 
     @media (max-width: 768px) {

@@ -5,11 +5,12 @@ import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ComplaintService, CC_AGENTS, CcAgent } from '../../core/services/complaint.service';
 import { SupportTicket, TicketStatus, TicketCategory, TicketPriority } from './support.data';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [CommonModule, DatePipe, CurrencyPipe, FormsModule],
+  imports: [CommonModule, DatePipe, CurrencyPipe, FormsModule, FaultyTerminalComponent],
   templateUrl: './support.component.html',
   styleUrl: './support.component.css'
 })

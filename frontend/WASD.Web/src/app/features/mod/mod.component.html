@@ -1,160 +1,199 @@
-<div class="container page">
+<!-- ============================================================
+     MOD REVIEW QUEUE — FAULTY TERMINAL AESTHETIC
+     ============================================================ -->
+<div class="mod-page">
 
   <!-- =========================================================
-       PAGE HEADER & STATS
+       TERMINAL HERO BAND
        ========================================================= -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Moderation <span style="color:var(--role-mod)">Portal</span></h1>
-      <p class="page-subtitle">Inspect game submissions, verify age ratings, and approve or reject content.</p>
-    </div>
-    <div class="mod-stats">
-      <div class="mod-stat-card">
-        <span class="mod-stat-value text-gold">{{ pendingCount() }}</span>
-        <span class="mod-stat-label">Pending Queue</span>
-      </div>
-      <div class="mod-stat-card">
-        <span class="mod-stat-value" style="color:var(--color-success)">{{ approvedCount() }}</span>
-        <span class="mod-stat-label">Approved</span>
-      </div>
-      <div class="mod-stat-card">
-        <span class="mod-stat-value" style="color:var(--color-danger)">{{ rejectedCount() }}</span>
-        <span class="mod-stat-label">Rejected</span>
+  <section class="mod-hero">
+    <app-faulty-terminal [brightness]="0.62" [timeScale]="0.55" [scanlineIntensity]="0.3" [glitchAmount]="0.6" tint="#4DA3FF"></app-faulty-terminal>
+    <div class="hero-vignette"></div>
+    <div class="hero-gridline"></div>
+    <div class="mod-hero-inner container">
+      <div class="mod-hero-eyebrow"><span>[00] // MOD REVIEW QUEUE</span><span>&#8377; INR / EN-IN</span></div>
+      <h1 class="mod-hero-title">REVIEW THE<br><span>SUBMISSIONS.</span></h1>
+      <p class="mod-hero-sub">Inspect game submissions, confirm age ratings, and return an approve / reject decision with a suggestion note back to the publisher.</p>
+      <div class="mod-hero-readout">
+        <span>PENDING</span><strong>{{ pendingCount() }}</strong>
+        <span>APPROVED</span><strong>{{ approvedCount() }}</strong>
+        <span>REJECTED</span><strong>{{ rejectedCount() }}</strong>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- =========================================================
-       FILTER TABS
-       ========================================================= -->
-  <div class="filter-tabs">
-    <button
-      class="filter-tab"
-      [class.filter-tab--active]="activeFilter() === 'Pending'"
-      (click)="setFilter('Pending')">
-      Pending Queue ({{ pendingCount() }})
-    </button>
-    <button
-      class="filter-tab"
-      [class.filter-tab--active]="activeFilter() === 'Approved'"
-      (click)="setFilter('Approved')">
-      Approved ({{ approvedCount() }})
-    </button>
-    <button
-      class="filter-tab"
-      [class.filter-tab--active]="activeFilter() === 'Rejected'"
-      (click)="setFilter('Rejected')">
-      Rejected ({{ rejectedCount() }})
-    </button>
-    <button
-      class="filter-tab"
-      [class.filter-tab--active]="activeFilter() === 'All'"
-      (click)="setFilter('All')">
-      All ({{ reviews().length }})
-    </button>
-  </div>
+  <div class="container mod-body">
 
-  <!-- =========================================================
-       MODERATION QUEUE GRID
-       ========================================================= -->
-  <div class="review-grid">
-    <div
-      class="review-card"
-      *ngFor="let item of filteredReviews()"
-      (click)="openReviewModal(item)">
+    <!-- =========================================================
+         FILTER TABS
+         ========================================================= -->
+    <div class="section-header">
+      <span class="section-code">[01] // QUEUE</span>
+      <h2 class="section-title">Submissions</h2>
+      <span class="game-count">{{ filteredReviews().length }} in view</span>
+    </div>
 
-      <div class="review-cover" [style.background]="item.coverColor">
-        <span class="pegi-chip">PEGI {{ item.pegiRating }}</span>
-        <span class="badge" [class]="statusBadgeClass(item.status)">{{ item.status }}</span>
-      </div>
+    <div class="filter-tabs">
+      <button
+        class="filter-tab"
+        [class.filter-tab--active]="activeFilter() === 'All'"
+        (click)="setFilter('All')">
+        All ({{ reviews().length }})
+      </button>
+      <button
+        class="filter-tab"
+        [class.filter-tab--active]="activeFilter() === 'Pending'"
+        (click)="setFilter('Pending')">
+        Pending ({{ pendingCount() }})
+      </button>
+      <button
+        class="filter-tab"
+        [class.filter-tab--active]="activeFilter() === 'Approved'"
+        (click)="setFilter('Approved')">
+        Approved ({{ approvedCount() }})
+      </button>
+      <button
+        class="filter-tab"
+        [class.filter-tab--active]="activeFilter() === 'Rejected'"
+        (click)="setFilter('Rejected')">
+        Rejected ({{ rejectedCount() }})
+      </button>
+    </div>
 
-      <div class="review-body">
-        <div class="review-top">
+    <!-- =========================================================
+         REVIEW QUEUE GRID
+         ========================================================= -->
+    <div class="review-grid">
+      <div
+        class="review-card"
+        *ngFor="let item of filteredReviews()"
+        (click)="openReviewModal(item)">
+
+        <!-- Top accent rule -->
+        <div class="review-rule"></div>
+
+        <!-- Cover -->
+        <div class="review-cover" [style.background]="item.coverColor">
+          <span class="review-cover-pegi">PEGI {{ item.pegiRating }}</span>
+          <span class="tag" [class]="statusBadgeClass(item.status)">[{{ item.status }}]</span>
+        </div>
+
+        <!-- Body -->
+        <div class="review-body">
+          <div class="review-meta">
+            <span class="review-publisher">{{ item.publisher }}</span>
+            <span class="review-genre">{{ item.genre }}</span>
+          </div>
           <h3 class="review-title">{{ item.title }}</h3>
-          <span class="review-price">{{ item.proposedPrice | currency }}</span>
-        </div>
-        <p class="review-publisher">by {{ item.publisher }} &bull; {{ item.genre }}</p>
-        <p class="review-desc">{{ item.description }}</p>
+          <p class="review-desc">{{ item.description }}</p>
 
-        <div class="review-tags">
-          <span class="game-tag-chip" *ngFor="let tag of item.tags">{{ tag }}</span>
+          <div class="review-tags">
+            <span class="game-tag-chip" *ngFor="let tag of item.tags">[{{ tag }}]</span>
+          </div>
+
+          <div class="review-notes-box" *ngIf="item.notes">
+            <span class="meta-label">// SUGGESTION</span>
+            <p class="notes-text">{{ item.notes }}</p>
+          </div>
+
+          <div class="review-datarow">
+            <span class="review-datacell">SUBMITTED <strong>{{ item.submittedDate | date: 'dd MMM yyyy' }}</strong></span>
+            <span class="review-datacell">PEGI <strong>{{ item.pegiRating }}</strong></span>
+          </div>
         </div>
 
-        <div class="review-notes-box" *ngIf="item.notes">
-          <span class="meta-label">Audit Notes</span>
-          <p class="notes-text">{{ item.notes }}</p>
-        </div>
-
+        <!-- Footer -->
         <div class="review-footer">
-          <span class="review-date">Submitted: {{ item.submittedDate | date: 'dd MMM yyyy' }}</span>
-          <button class="btn btn-sm btn-secondary" (click)="openReviewModal(item); $event.stopPropagation()">
-            Audit Submission
+          <span class="review-price">{{ item.proposedPrice | currency:'INR':'symbol':'1.2-2':'en-IN' }}</span>
+          <button class="btn btn-primary btn-sm" (click)="openReviewModal(item); $event.stopPropagation()">
+            REVIEW <span aria-hidden="true">-&gt;</span>
           </button>
         </div>
       </div>
-
     </div>
-  </div>
 
+    <!-- =========================================================
+         EMPTY STATE
+         ========================================================= -->
+    <div class="queue-empty" *ngIf="filteredReviews().length === 0">
+      <span class="empty-code">SYSTEM // QUEUE CLEAR</span>
+      <p class="empty-headline">NO SUBMISSIONS IN THIS FILTER</p>
+      <p class="empty-sub">Nothing to review here. Switch filters to inspect other submissions.</p>
+    </div>
+
+  </div>
 </div>
 
 <!-- ============================================================
-     AUDIT MODAL
+     REVIEW MODAL — MODERATOR DECISION
      ============================================================ -->
 <div class="modal-backdrop" *ngIf="selectedReview()" (click)="closeModal()">
   <div class="modal" (click)="$event.stopPropagation()">
 
     <div class="modal-cover" [style.background]="selectedReview()!.coverColor">
-      <span class="pegi-chip">PEGI {{ selectedReview()!.pegiRating }}</span>
+      <span class="review-cover-pegi">PEGI {{ selectedReview()!.pegiRating }}</span>
+      <span class="tag" [class]="statusBadgeClass(selectedReview()!.status)">[{{ selectedReview()!.status }}]</span>
     </div>
 
     <div class="modal-body">
       <button class="modal-close" (click)="closeModal()">&#10005;</button>
 
-      <div class="modal-header-row">
-        <div>
-          <h2 class="modal-title">{{ selectedReview()!.title }}</h2>
-          <p class="review-publisher">by {{ selectedReview()!.publisher }} &bull; {{ selectedReview()!.genre }}</p>
-        </div>
-        <span class="badge" [class]="statusBadgeClass(selectedReview()!.status)">{{ selectedReview()!.status }}</span>
-      </div>
+      <span class="modal-code">// MODERATION DECISION</span>
 
+      <div class="modal-meta">
+        <span class="hero-genre">{{ selectedReview()!.genre }}</span>
+        <span class="modal-publisher">by {{ selectedReview()!.publisher }}</span>
+      </div>
+      <h2 class="modal-title">{{ selectedReview()!.title }}</h2>
       <p class="modal-desc">{{ selectedReview()!.description }}</p>
 
-      <div class="audit-section">
-        <label class="form-label" for="pegi-select">Adjust / Confirm PEGI Rating</label>
-        <div class="pegi-selector">
-          <button
-            *ngFor="let p of pegiOptions"
-            type="button"
-            class="pegi-btn"
-            [class.pegi-btn--active]="selectedPegi() === p"
-            (click)="selectedPegi.set(p)">
-            PEGI {{ p }}
-          </button>
-        </div>
+      <!-- Detail readout -->
+      <div class="modal-datarow">
+        <span class="modal-datacell">PROPOSED PRICE<strong class="datacell-price">{{ selectedReview()!.proposedPrice | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></span>
+        <span class="modal-datacell">SUBMITTED<strong>{{ selectedReview()!.submittedDate | date: 'dd MMM yyyy' }}</strong></span>
       </div>
 
+      <!-- Tags -->
+      <div class="game-tags modal-tags">
+        <span class="game-tag-chip" *ngFor="let tag of selectedReview()!.tags">[{{ tag }}]</span>
+      </div>
+
+      <!-- PEGI select -->
       <div class="audit-section">
-        <label class="form-label" for="mod-notes">Moderator Audit Notes</label>
+        <label class="form-label" for="pegi-select">CONFIRM / ADJUST PEGI RATING</label>
+        <select
+          id="pegi-select"
+          class="form-select"
+          [ngModel]="selectedPegi()"
+          (ngModelChange)="selectedPegi.set($event)"
+          name="pegi">
+          <option *ngFor="let p of pegiOptions" [ngValue]="p">PEGI {{ p }}</option>
+        </select>
+      </div>
+
+      <!-- Moderator suggestion -->
+      <div class="audit-section suggestion-section">
+        <label class="form-label suggestion-label" for="mod-notes">MODERATOR SUGGESTION / NOTE TO PUBLISHER</label>
         <textarea
           id="mod-notes"
           class="form-textarea"
-          rows="3"
-          placeholder="Enter review decision notes, policy details, or reasons for rejection..."
+          rows="4"
+          placeholder="Write the suggestion returned to the publisher — policy notes, required changes, or reason for the decision..."
           [ngModel]="reviewNotes()"
           (ngModelChange)="reviewNotes.set($event)">
         </textarea>
+        <p class="suggestion-caption">// DECISION + SUGGESTION RETURNED TO PUBLISHER</p>
       </div>
 
+      <!-- Decisive actions -->
       <div class="modal-actions">
-        <button class="btn btn-success" (click)="approve(selectedReview()!)">
-          Approve Submission
+        <button class="btn btn-approve" (click)="approve(selectedReview()!)">
+          APPROVE <span aria-hidden="true">-&gt;</span>
         </button>
-        <button class="btn btn-danger" (click)="reject(selectedReview()!)">
-          Reject Submission
+        <button class="btn btn-reject" (click)="reject(selectedReview()!)">
+          REJECT <span aria-hidden="true">-&gt;</span>
         </button>
-        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-ghost" (click)="closeModal()">CANCEL</button>
       </div>
 
     </div>

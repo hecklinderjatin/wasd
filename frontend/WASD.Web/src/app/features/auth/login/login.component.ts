@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { FaultyTerminalComponent } from '../../../shared/components/faulty-terminal/faulty-terminal.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, FaultyTerminalComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })

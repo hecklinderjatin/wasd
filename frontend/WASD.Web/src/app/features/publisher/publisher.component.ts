@@ -3,6 +3,7 @@ import { CommonModule, CurrencyPipe, DecimalPipe, DatePipe } from '@angular/comm
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 import {
   PublishedGame, GameStatus,
   MOCK_PUBLISHED_GAMES, GENRES, PEGI_RATINGS,
@@ -42,7 +43,7 @@ interface ApiPublisherAnalytics {
 @Component({
   selector: 'app-publisher',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DecimalPipe, DatePipe, FormsModule],
+  imports: [CommonModule, CurrencyPipe, DecimalPipe, DatePipe, FormsModule, FaultyTerminalComponent],
   templateUrl: './publisher.component.html',
   styleUrl: './publisher.component.css'
 })
@@ -53,6 +54,36 @@ export class PublisherComponent implements OnInit {
   games = signal<PublishedGame[]>([...MOCK_PUBLISHED_GAMES]);
   activeTab = signal<'games' | 'submit' | 'revenue'>('games');
   submitSuccess = signal(false);
+
+  /* ----- Approval pipeline sections (communicated with Mod queue) ----- */
+
+  /** NEW APPROVAL — freshly submitted titles awaiting a mod decision */
+  get newApprovalGames() {
+    return this.games().filter(g => g.status === 'Pending Review');
+  }
+
+  /** CURRENT APPROVAL — the latest mod decisions on this publisher's titles (live pipeline) */
+  get currentApprovalGames() {
+    return [...this.games()]
+      .filter(g => g.status === 'Approved' || g.status === 'Rejected')
+      .sort((a, b) => b.submittedDate.getTime() - a.submittedDate.getTime())
+      .slice(0, 4);
+  }
+
+  /** PUBLISHING HISTORY — full track record of every title ever submitted */
+  get publishingHistory() {
+    return [...this.games()].sort((a, b) => b.submittedDate.getTime() - a.submittedDate.getTime());
+  }
+
+  /** Mod-facing message shown per title, framing the publisher<->mod handshake */
+  modNote(game: PublishedGame): string {
+    switch (game.status) {
+      case 'Pending Review': return 'AWAITING MOD REVIEW';
+      case 'Approved':       return 'MOD DECISION: APPROVED / LIVE ON STORE';
+      case 'Rejected':       return 'MOD DECISION: REJECTED / RETURNED TO PUBLISHER';
+      default:               return 'DRAFT / NOT SUBMITTED';
+    }
+  }
 
   readonly genres     = GENRES;
   readonly pegiRatings = PEGI_RATINGS;
@@ -87,7 +118,7 @@ export class PublisherComponent implements OnInit {
             status: (g.status === 1 || g.status === 'Approved' ? 'Approved' : g.status === 2 || g.status === 'Rejected' ? 'Rejected' : 'Pending Review') as GameStatus,
             submittedDate: new Date(g.createdAt),
             unitsSold: g.totalSalesCount || 0,
-            coverColor: 'linear-gradient(135deg, #1a0533 0%, #6d28d9 60%, #f59e0b 100%)',
+            coverColor: 'linear-gradient(135deg, #04101F 0%, #123A66 60%, #65D9FF 100%)',
             pegiRating: 16,
             description: g.description
           }));
@@ -146,7 +177,7 @@ export class PublisherComponent implements OnInit {
       status: 'Pending Review',
       submittedDate: new Date(),
       unitsSold: 0,
-      coverColor: 'linear-gradient(135deg, #1a0533 0%, #6d28d9 60%, #f59e0b 100%)'
+      coverColor: 'linear-gradient(135deg, #04101F 0%, #123A66 60%, #65D9FF 100%)'
     };
 
     // Send HTTP POST to backend API

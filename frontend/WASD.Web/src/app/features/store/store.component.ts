@@ -6,6 +6,7 @@ import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { StoreSearchService } from '../../core/services/store-search.service';
 import { MOCK_GAMES, CartService, Game } from './store.data';
+import { FaultyTerminalComponent } from '../../shared/components/faulty-terminal/faulty-terminal.component';
 
 interface ApiBackendGame {
   id: string;
@@ -24,7 +25,7 @@ interface ApiBackendGame {
 @Component({
   selector: 'app-store',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DecimalPipe, FormsModule],
+  imports: [CommonModule, CurrencyPipe, DecimalPipe, FormsModule, FaultyTerminalComponent],
   templateUrl: './store.component.html',
   styleUrl: './store.component.css'
 })
@@ -127,10 +128,10 @@ export class StoreComponent implements OnInit {
             releaseYear: g.releaseYear || 2024,
             featured: idx < 3,
             coverColor: idx % 3 === 0
-              ? 'linear-gradient(135deg, #1a0533 0%, #6d28d9 60%, #f59e0b 100%)'
+              ? 'linear-gradient(135deg, #04101F 0%, #123A66 60%, #65D9FF 100%)'
               : idx % 3 === 1
               ? 'linear-gradient(135deg, #0a0914 0%, #1e3a5f 60%, #3b82f6 100%)'
-              : 'linear-gradient(135deg, #0f0f0f 0%, #374151 60%, #6366f1 100%)',
+              : 'linear-gradient(135deg, #050A14 0%, #1D3554 60%, #4DA3FF 100%)',
             backendId: g.id
           }));
           this.gamesList.set(mapped);

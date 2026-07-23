@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { FaultyTerminalComponent } from '../../../shared/components/faulty-terminal/faulty-terminal.component';
 
 export type RoleTab = 'User' | 'Publisher' | 'Mod' | 'CustomerCare' | 'Admin';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, FaultyTerminalComponent],
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.css']
 })

@@ -74,6 +74,36 @@ public class ProfileController : ControllerBase
         });
     }
 
+    [HttpDelete]
+    public async Task<IActionResult> DeleteMyAccount()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return NotFound(new { message = "Account not found." });
+
+        // Clean up related data owned by this user
+        var userGames = _context.UserGames.Where(ug => ug.UserId == userId);
+        _context.UserGames.RemoveRange(userGames);
+
+        var reviews = _context.GameReviews.Where(r => r.UserId == userId);
+        _context.GameReviews.RemoveRange(reviews);
+
+        var tickets = _context.SupportTickets.Where(t => t.UserId == userId);
+        _context.SupportTickets.RemoveRange(tickets);
+
+        await _context.SaveChangesAsync();
+
+        var result = await _userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
+        }
+
+        return Ok(new { message = "Your WASD account has been permanently deleted." });
+    }
+
     [HttpPost("like/{gameId}")]
     public async Task<IActionResult> ToggleLike(Guid gameId)
     {

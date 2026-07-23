@@ -1,38 +1,17 @@
-<ng-container *ngIf="!isPublicHome()">
+<ng-container *ngIf="showChrome()">
 <!-- ============================================================
-     PERSONA SWITCHER BAR (top strip)
+     TOP NAV — homepage terminal style, role-aware
      ============================================================ -->
-<div class="persona-bar">
-  <div class="container persona-bar-inner">
-
-    <span class="persona-bar-label">DEMO MODE</span>
-
-    <div class="persona-btns">
-      <button
-        *ngFor="let role of roles"
-        class="persona-btn"
-        [class.persona-btn--active]="auth.currentRole() === role"
-        [attr.data-role]="role"
-        (click)="auth.switchPersona(role)"
-        [title]="roleLabels[role]">
-        {{ auth.roleCode(role) }}
-      </button>
-    </div>
-
-    <span class="persona-bar-user">{{ auth.currentUser().email }}</span>
-  </div>
-</div>
-
-<!-- ============================================================
-     TOP NAV
-     ============================================================ -->
-<nav class="top-nav">
-  <div class="container top-nav-inner">
+<nav class="top-nav" [class.top-nav--scrolled]="navScrolled()">
+  <div class="top-nav-inner">
 
     <!-- Logo -->
-    <a class="nav-logo" routerLink="/store">
-      <span class="nav-logo-wasd">WASD</span><span class="nav-logo-store">STORE</span>
+    <a class="nav-logo" routerLink="/store" aria-label="WASD Store">
+      <span class="nav-logo-wasd">WASD</span><span class="nav-logo-store">/ STORE</span>
     </a>
+
+    <!-- Network status marker (homepage-style) -->
+    <span class="nav-status"><span class="status-dot"></span> NETWORK ONLINE</span>
 
     <!-- Role-aware nav links -->
     <ul class="nav-links">

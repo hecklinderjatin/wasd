@@ -3,36 +3,42 @@
    Phase 3.1: Foundation & Design System
    ============================================================ */
 
-/* --- CSS Custom Properties: Dark Mode (Default) --- */
+/* --- CSS Custom Properties: Dark Mode (Default) ---
+   Faulty Terminal palette per DESIGN.md (dark blue-black) */
 :root {
   /* Background & Surface */
-  --color-bg:       #0A0914;
-  --color-surface:  #121124;
-  --color-card:     #1A1832;
-  --color-border:   #2A2650;
+  --color-bg:       #050A14;
+  --color-surface:  #0A1220;
+  --color-card:     #0F1B2D;
+  --color-border:   #1D3554;
 
   /* Text */
-  --color-fg:         #F1F0FF;
-  --color-fg-muted:   #8B8AAE;
-  --color-fg-subtle:  #4A4870;
+  --color-fg:         #E6F1FF;
+  --color-fg-muted:   #8AA4C2;
+  --color-fg-subtle:  #516B8A;
 
   /* Brand Accents */
-  --color-accent:        #6366F1;   /* Royal Violet  */
-  --color-accent-gold:   #F59E0B;   /* Amber Gold    */
-  --color-accent-purple: #A855F7;   /* Deep Purple   */
+  --color-accent:        #4DA3FF;   /* Electric blue — primary action / active */
+  --color-accent-bright: #9CCBFF;   /* Bright blue — hover / highlight        */
+  --color-accent-gold:   #65D9FF;   /* Price cyan — INR / commercial emphasis */
+  --color-accent-purple: #79B8FF;   /* Info blue (kept name for compatibility)*/
 
   /* Status */
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-danger:  #EF4444;
-  --color-info:    #3B82F6;
+  --color-success: #5EE6A8;
+  --color-warning: #65D9FF;
+  --color-danger:  #FF6868;
+  --color-info:    #79B8FF;
 
-  /* Role Colours */
-  --role-admin:     #EF4444;
-  --role-mod:       #A855F7;
-  --role-publisher: #6366F1;
-  --role-support:   #10B981;
-  --role-user:      #F59E0B;
+  /* Role Colours (mapped onto the blue-black system) */
+  --role-admin:     #FF6868;
+  --role-mod:       #79B8FF;
+  --role-publisher: #4DA3FF;
+  --role-support:   #5EE6A8;
+  --role-user:      #65D9FF;
+
+  /* Typography families */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, 'Menlo', monospace;
 
   /* Spacing (8 px grid) */
   --sp-1: 4px;
@@ -72,15 +78,16 @@
 
 /* --- Light Mode Override --- */
 [data-theme="light"] {
-  --color-bg:       #FAFAFD;
-  --color-surface:  #F1F1F8;
-  --color-card:     #FFFFFF;
-  --color-border:   #DCDCEE;
-  --color-fg:         #0A0914;
-  --color-fg-muted:   #5B5880;
-  --color-fg-subtle:  #A0A0C0;
-  --color-accent:     #4F46E5;
-  --color-accent-gold: #D97706;
+  --color-bg:       #EAF0F7;
+  --color-surface:  #DFE8F2;
+  --color-card:     #F3F7FC;
+  --color-border:   #B9CADF;
+  --color-fg:         #0B1A2E;
+  --color-fg-muted:   #3F5B7A;
+  --color-fg-subtle:  #7089A5;
+  --color-accent:       #1E6FD9;
+  --color-accent-bright:#0E4FA8;
+  --color-accent-gold:  #0E7AA0;
 }
 
 /* ============================================================
@@ -100,7 +107,7 @@ body {
   height: 100%;
   background-color: var(--color-bg);
   color: var(--color-fg);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -203,8 +210,8 @@ textarea {
   border-color: var(--color-accent);
 }
 .btn-primary:hover {
-  background-color: #4F46E5;
-  border-color: #4F46E5;
+  background-color: var(--color-accent-bright);
+  border-color: var(--color-accent-bright);
 }
 
 .btn-secondary {
@@ -286,16 +293,17 @@ textarea {
   align-items: center;
   padding: 2px var(--sp-3);
   border-radius: var(--radius-full);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.badge-success   { background-color: rgba(16, 185, 129, 0.15); color: var(--color-success); border: 1px solid var(--color-success); }
-.badge-warning   { background-color: rgba(245, 158, 11, 0.15);  color: var(--color-warning); border: 1px solid var(--color-warning); }
-.badge-danger    { background-color: rgba(239, 68, 68, 0.15);   color: var(--color-danger);  border: 1px solid var(--color-danger); }
-.badge-info      { background-color: rgba(99, 102, 241, 0.15);  color: var(--color-accent);  border: 1px solid var(--color-accent); }
+.badge-success   { background-color: rgba(94, 230, 168, 0.15); color: var(--color-success); border: 1px solid var(--color-success); }
+.badge-warning   { background-color: rgba(101, 217, 255, 0.15); color: var(--color-warning); border: 1px solid var(--color-warning); }
+.badge-danger    { background-color: rgba(255, 104, 104, 0.15); color: var(--color-danger);  border: 1px solid var(--color-danger); }
+.badge-info      { background-color: rgba(77, 163, 255, 0.15);  color: var(--color-accent);  border: 1px solid var(--color-accent); }
 .badge-muted     { background-color: var(--color-surface); color: var(--color-fg-muted); border: 1px solid var(--color-border); }
 
 /* ============================================================
@@ -338,7 +346,7 @@ textarea {
 }
 
 .table tr:hover td {
-  background-color: rgba(99, 102, 241, 0.05);
+  background-color: rgba(77, 163, 255, 0.06);
 }
 
 /* ============================================================

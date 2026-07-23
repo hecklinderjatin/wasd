@@ -5,7 +5,7 @@
 /* --- Persona Bar --- */
 .persona-bar {
   height: 36px;
-  background-color: #07060F;
+  background-color: #03070E;
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
@@ -48,7 +48,7 @@
 }
 
 .persona-btn:hover {
-  background-color: rgba(99, 102, 241, 0.15);
+  background-color: rgba(77, 163, 255, 0.15);
   color: var(--color-fg);
   border-color: var(--color-accent);
 }
@@ -70,22 +70,48 @@
   max-width: 200px;
 }
 
-/* --- Top Nav --- */
+/* --- Top Nav — homepage terminal style --- */
 .top-nav {
-  height: 56px;
-  background-color: var(--color-surface);
+  height: 72px;
+  background-color: rgba(5, 10, 20, 0.92);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
+  padding: 0 4vw;
   position: sticky;
   top: 0;
   z-index: 50;
+  transition:
+    height 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 260ms ease,
+    box-shadow 260ms ease,
+    backdrop-filter 260ms ease;
 }
+
+/* Shrunk / condensed state once the page is scrolled */
+.top-nav--scrolled {
+  height: 56px;
+  background-color: rgba(5, 10, 20, 0.82);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Elements that scale down with the navbar */
+.top-nav .nav-logo-wasd,
+.top-nav .nav-search-container,
+.top-nav .nav-avatar-img {
+  transition: font-size 260ms ease, height 260ms ease, width 260ms ease;
+}
+
+.top-nav--scrolled .nav-logo-wasd { font-size: 1.15rem; }
+.top-nav--scrolled .nav-search-container { height: 32px; }
+.top-nav--scrolled .nav-avatar-img { width: 22px; height: 22px; }
 
 .top-nav-inner {
   display: flex;
   align-items: center;
-  gap: var(--sp-6);
+  gap: 26px;
   width: 100%;
 }
 
@@ -93,54 +119,76 @@
 .nav-logo {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 8px;
   text-decoration: none;
   flex-shrink: 0;
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.06em;
 }
 
 .nav-logo-wasd {
-  font-size: var(--text-xl);
+  font-size: 1.35rem;
   font-weight: 900;
   color: var(--color-accent);
-  letter-spacing: -0.02em;
 }
 
 .nav-logo-store {
-  font-size: var(--text-xs);
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--color-accent-gold);
-  text-transform: uppercase;
+  color: var(--color-fg-muted);
   letter-spacing: 0.1em;
+}
+
+/* Network status marker */
+.nav-status {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+
+.nav-status .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 12px var(--color-success);
+  margin-right: 8px;
 }
 
 /* Nav links */
 .nav-links {
   display: flex;
   list-style: none;
-  gap: 2px;
+  gap: 22px;
   flex: 1;
+  margin-left: 8px;
 }
 
 .nav-link {
   display: block;
-  padding: 6px var(--sp-4);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--color-fg-muted);
-  border-radius: var(--radius);
-  transition: background-color var(--ease-fast), color var(--ease-fast);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color var(--ease-fast), border-color var(--ease-fast);
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  background-color: rgba(99, 102, 241, 0.1);
   color: var(--color-fg);
 }
 
 .nav-link--active {
-  background-color: rgba(99, 102, 241, 0.15);
   color: var(--color-accent);
-  font-weight: 700;
+  border-bottom-color: var(--color-accent);
 }
 
 /* --- Top Nav Search Container --- */
@@ -150,17 +198,16 @@
   gap: var(--sp-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: 0;
   padding: 0 var(--sp-3);
   height: 36px;
-  width: 260px;
-  margin: 0 var(--sp-2);
+  width: 240px;
   transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
 }
 
 .nav-search-container:focus-within {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+  box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.18);
 }
 
 .search-icon {
@@ -238,16 +285,16 @@
   align-items: center;
   gap: 8px;
   padding: 3px 10px 3px 4px;
-  background-color: var(--color-surface-2, rgba(255,255,255,0.05));
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: 0;
   text-decoration: none;
   transition: all 150ms ease;
 }
 
 .nav-profile-pill:hover {
   border-color: var(--color-accent);
-  background-color: rgba(99, 102, 241, 0.1);
+  background-color: rgba(77, 163, 255, 0.1);
 }
 
 .nav-avatar-img {
@@ -271,15 +318,16 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   border: 1px solid;
+  font-family: var(--font-mono, monospace);
 }
 
-.nav-role-badge[data-role="Admin"]        { background: rgba(239,68,68,0.1);    border-color: rgba(239,68,68,0.3);    color: var(--role-admin); }
-.nav-role-badge[data-role="Mod"]          { background: rgba(168,85,247,0.1);   border-color: rgba(168,85,247,0.3);   color: var(--role-mod); }
-.nav-role-badge[data-role="Publisher"]    { background: rgba(99,102,241,0.1);   border-color: rgba(99,102,241,0.3);   color: var(--role-publisher); }
-.nav-role-badge[data-role="CustomerCare"]{ background: rgba(16,185,129,0.1);   border-color: rgba(16,185,129,0.3);   color: var(--role-support); }
-.nav-role-badge[data-role="User"]         { background: rgba(245,158,11,0.1);   border-color: rgba(245,158,11,0.3);   color: var(--role-user); }
+.nav-role-badge[data-role="Admin"]        { background: rgba(255,104,104,0.1);    border-color: rgba(255,104,104,0.3);    color: var(--role-admin); }
+.nav-role-badge[data-role="Mod"]          { background: rgba(121,184,255,0.1);   border-color: rgba(121,184,255,0.3);   color: var(--role-mod); }
+.nav-role-badge[data-role="Publisher"]    { background: rgba(77,163,255,0.1);   border-color: rgba(77,163,255,0.3);   color: var(--role-publisher); }
+.nav-role-badge[data-role="CustomerCare"]{ background: rgba(94,230,168,0.1);   border-color: rgba(94,230,168,0.3);   color: var(--role-support); }
+.nav-role-badge[data-role="User"]         { background: rgba(101,217,255,0.1);   border-color: rgba(101,217,255,0.3);   color: var(--role-user); }
 
 .nav-role-code {
   font-size: 9px;
@@ -297,8 +345,8 @@
   height: 28px;
   padding: 0 10px;
   background: transparent;
-  color: var(--color-danger, #EF4444);
-  border: 1px solid var(--color-danger, #EF4444);
+  color: var(--color-danger, #FF6868);
+  border: 1px solid var(--color-danger, #FF6868);
   font-family: var(--font-mono, monospace);
   font-size: 10px;
   font-weight: 800;
@@ -310,7 +358,7 @@
 }
 
 .nav-logout-btn:hover {
-  background: var(--color-danger, #EF4444);
+  background: var(--color-danger, #FF6868);
   color: #FFFFFF;
 }
 
@@ -387,9 +435,15 @@
 }
 
 /* --- Responsive --- */
+@media (max-width: 900px) {
+  .top-nav { height: auto; padding: 10px 20px; }
+  .top-nav-inner { flex-wrap: wrap; gap: 12px 18px; }
+  .nav-status { display: none; }
+  .nav-search-container { order: 3; width: 100%; }
+  .nav-links { order: 4; flex-wrap: wrap; gap: 14px; flex: 1 0 100%; margin-left: 0; }
+  .nav-right { order: 2; }
+}
+
 @media (max-width: 768px) {
-  .nav-links     { display: none; }
-  .persona-bar-label,
-  .persona-bar-user { display: none; }
   .nav-role-name { display: none; }
 }

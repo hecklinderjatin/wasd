@@ -1,235 +1,235 @@
-<div class="container page">
+<!-- ============================================================
+     WASD SUPPORT — FAULTY TERMINAL AESTHETIC
+     ============================================================ -->
 
-  <!-- ============================================================
-       TOAST NOTIFICATION
-       ============================================================ -->
-  <div class="toast-success" *ngIf="toastMessage()">
-    <span class="toast-icon">&#10003;</span>
-    <span>{{ toastMessage() }}</span>
-  </div>
+<!-- ============================================================
+     TOAST NOTIFICATION
+     ============================================================ -->
+<div class="support-toast" *ngIf="toastMessage()">
+  <span class="support-toast-mark">[OK]</span>
+  <span>{{ toastMessage() }}</span>
+</div>
 
-  <!-- ============================================================
-       PAGE HEADER
-       ============================================================ -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">
-        <ng-container *ngIf="isStaff()">
-          Support <span style="color:var(--role-support)">Desk</span>
-        </ng-container>
-        <ng-container *ngIf="!isStaff()">
-          My <span style="color:var(--role-support)">Complaints</span>
-        </ng-container>
-      </h1>
-      <p class="page-subtitle">
-        <ng-container *ngIf="isStaff()">
-          Incoming complaints auto-assigned to your queue. Reply, escalate, and resolve issues.
-        </ng-container>
-        <ng-container *ngIf="!isStaff()">
-          Track your raised complaints. Each complaint is auto-assigned to a Customer Care specialist.
-        </ng-container>
+<div class="support-page">
+
+  <!-- =========================================================
+       TERMINAL HERO BAND
+       ========================================================= -->
+  <section class="support-hero">
+    <app-faulty-terminal [brightness]="0.6" [timeScale]="0.5" [scanlineIntensity]="0.3" [glitchAmount]="0.6" tint="#4DA3FF"></app-faulty-terminal>
+    <div class="hero-vignette"></div>
+    <div class="hero-gridline"></div>
+    <div class="support-hero-inner container">
+      <div class="support-hero-eyebrow">
+        <span *ngIf="isStaff()">[01] // SUPPORT DESK</span>
+        <span *ngIf="!isStaff()">[01] // MY COMPLAINTS</span>
+        <span>&#8377; INR / EN-IN</span>
+      </div>
+      <h1 class="support-hero-title" *ngIf="isStaff()">SUPPORT<br><span>DESK.</span></h1>
+      <h1 class="support-hero-title" *ngIf="!isStaff()">MY<br><span>COMPLAINTS.</span></h1>
+      <p class="support-hero-sub" *ngIf="isStaff()">
+        Incoming complaints auto-assigned to your queue. Reply, escalate, and resolve issues.
       </p>
+      <p class="support-hero-sub" *ngIf="!isStaff()">
+        Track your raised complaints. Each complaint is auto-assigned to a Customer Care specialist.
+      </p>
+      <div class="support-hero-readout">
+        <span>OPEN</span><strong>{{ openCount() }}</strong>
+        <span>ACTIVE</span><strong>{{ inProgressCount() }}</strong>
+        <span>RESOLVED</span><strong>{{ resolvedCount() }}</strong>
+      </div>
     </div>
+  </section>
 
-    <div class="header-right-actions">
-      <!-- Raise Complaint — available to all users -->
-      <button class="btn btn-raise-complaint" (click)="openRaiseModal()">
-        &#43; RAISE COMPLAINT
+  <div class="container support-body">
+
+    <!-- =========================================================
+         ACTION BAR
+         ========================================================= -->
+    <div class="support-actionbar">
+      <span class="section-code">[02] // QUEUE CONTROL</span>
+      <button class="btn btn-primary" (click)="openRaiseModal()">
+        RAISE COMPLAINT <span aria-hidden="true">-&gt;</span>
       </button>
-
-      <div class="support-stats">
-        <div class="support-stat-card">
-          <span class="support-stat-value text-danger">{{ openCount() }}</span>
-          <span class="support-stat-label">Open</span>
-        </div>
-        <div class="support-stat-card">
-          <span class="support-stat-value text-gold">{{ inProgressCount() }}</span>
-          <span class="support-stat-label">Active</span>
-        </div>
-        <div class="support-stat-card">
-          <span class="support-stat-value text-success">{{ resolvedCount() }}</span>
-          <span class="support-stat-label">Resolved</span>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <!-- CC Staff: Online Agents Bar -->
-  <div class="agents-bar" *ngIf="isStaff()">
-    <span class="agents-bar-label">Available Agents:</span>
-    <div class="agent-pill" *ngFor="let a of ccAgents">
-      <span class="agent-status-dot" [class.dot-online]="a.online" [class.dot-offline]="!a.online"></span>
-      <span class="agent-name">{{ a.name }}</span>
-      <span class="agent-queue">{{ a.activeTickets }} in queue</span>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       MAIN WORKSPACE
-       ============================================================ -->
-  <div class="support-workspace">
-
-    <!-- LEFT: TICKET LIST PANEL -->
-    <div class="ticket-list-panel">
-      <div class="ticket-filter-bar">
-        <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'All'" (click)="setFilter('All')">
-          All ({{ filteredTickets().length }})
-        </button>
-        <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'Open'" (click)="setFilter('Open')">
-          Open ({{ openCount() }})
-        </button>
-        <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'In Progress'" (click)="setFilter('In Progress')">
-          Active ({{ inProgressCount() }})
-        </button>
-        <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'Resolved'" (click)="setFilter('Resolved')">
-          Resolved ({{ resolvedCount() }})
-        </button>
-      </div>
-
-      <div class="ticket-cards-scroll">
-        <!-- Empty state -->
-        <div *ngIf="filteredTickets().length === 0" class="empty-tickets">
-          <div class="empty-icon">&#128172;</div>
-          <p>No complaints found.</p>
-          <button class="btn btn-sm btn-primary" (click)="openRaiseModal()">Raise a Complaint</button>
-        </div>
-
-        <!-- Ticket Cards -->
-        <div
-          class="ticket-card-item"
-          *ngFor="let t of filteredTickets()"
-          [class.ticket-card-item--selected]="selectedTicket()?.id === t.id"
-          (click)="selectTicket(t)">
-
-          <div class="ticket-card-top">
-            <span class="ticket-id">{{ t.id }}</span>
-            <span class="badge" [class]="statusBadgeClass(t.status)">{{ t.status }}</span>
-          </div>
-
-          <h4 class="ticket-subject">{{ t.subject }}</h4>
-
-          <!-- Show complainant if staff view -->
-          <p class="ticket-user" *ngIf="isStaff()">{{ t.userName }} &bull; {{ t.userEmail }}</p>
-
-          <!-- Receiving staff indicator -->
-          <div class="receiving-staff-badge">
-            <span class="receiving-icon">📥</span>
-            <span>Receiving: <strong>{{ t.assignedAgentName || 'Support Agent (CC-AGENT-09)' }}</strong></span>
-          </div>
-
-          <div class="ticket-card-bottom">
-            <span class="ticket-cat">{{ t.category }}</span>
-            <span class="priority-tag" [class]="priorityClass(t.priority)" *ngIf="t.priority">{{ t.priority }}</span>
-            <span class="ticket-time">{{ t.updatedAt | date: 'MMM dd, HH:mm' }}</span>
-          </div>
-        </div>
+    <!-- CC Staff: Available Agents Bar -->
+    <div class="agents-bar" *ngIf="isStaff()">
+      <span class="agents-bar-label">[AGENTS ONLINE]</span>
+      <div class="agent-pill" *ngFor="let a of ccAgents">
+        <span class="agent-status-dot" [class.dot-online]="a.online" [class.dot-offline]="!a.online"></span>
+        <span class="agent-name">{{ a.name }}</span>
+        <span class="agent-queue">{{ a.activeTickets }} IN QUEUE</span>
       </div>
     </div>
 
-    <!-- RIGHT: CONVERSATION THREAD PANEL -->
-    <div class="thread-panel" *ngIf="selectedTicket() as t">
+    <!-- =========================================================
+         MAIN WORKSPACE
+         ========================================================= -->
+    <div class="support-workspace">
 
-      <!-- Thread Header -->
-      <div class="thread-header">
-        <div class="thread-header-top">
-          <div class="thread-title-row">
-            <span class="ticket-id-lg">{{ t.id }}</span>
-            <span class="badge" [class]="statusBadgeClass(t.status)">{{ t.status }}</span>
-            <span class="priority-badge" [class]="priorityClass(t.priority)" *ngIf="t.priority">{{ t.priority }} Priority</span>
-          </div>
-          <h2 class="thread-subject">{{ t.subject }}</h2>
-        </div>
-
-        <!-- Receiving / Assigned Agent Box -->
-        <div class="receiving-agent-box">
-          <div class="receiving-box-left">
-            <span class="receiving-box-icon">📥</span>
-          </div>
-          <div class="receiving-box-right">
-            <span class="receiving-box-label">Receiving Customer Care Staff</span>
-            <strong class="receiving-box-name">{{ t.assignedAgentName || 'Support Agent (CC-AGENT-09)' }}</strong>
-            <span class="receiving-box-email">{{ t.assignedAgentEmail || 'support@wasd.gg' }}</span>
-          </div>
-          <div class="receiving-box-meta">
-            <span class="receiving-dept">WASD 24/7 Support</span>
-            <span *ngIf="t.gameTitle" class="receiving-game">🎮 {{ t.gameTitle }}</span>
-          </div>
-        </div>
-
-        <div class="thread-meta-row">
-          <span *ngIf="isStaff()">Complainant: <strong>{{ t.userName }}</strong> &bull; {{ t.userEmail }}</span>
-          <span>Category: <strong>{{ t.category }}</strong></span>
-          <span *ngIf="t.gameTitle">Game: <strong>{{ t.gameTitle }}</strong></span>
-        </div>
-
-        <!-- CC Staff Actions -->
-        <div class="thread-header-actions" *ngIf="isStaff()">
-          <button
-            class="btn btn-sm btn-gold"
-            *ngIf="t.refundRequestedAmount && t.status !== 'Resolved' && t.status !== 'Closed'"
-            (click)="issueRefundCredit(t)">
-            &#9888; Issue {{ t.refundRequestedAmount | currency }} Refund
+      <!-- LEFT: TICKET LIST PANEL -->
+      <div class="ticket-list-panel">
+        <div class="ticket-filter-bar">
+          <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'All'" (click)="setFilter('All')">
+            ALL [{{ filteredTickets().length }}]
           </button>
-          <button
-            class="btn btn-sm btn-success"
-            *ngIf="t.status !== 'Resolved' && t.status !== 'Closed'"
-            (click)="resolveTicket(t)">
-            &#10003; Mark Resolved
+          <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'Open'" (click)="setFilter('Open')">
+            OPEN [{{ openCount() }}]
+          </button>
+          <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'In Progress'" (click)="setFilter('In Progress')">
+            ACTIVE [{{ inProgressCount() }}]
+          </button>
+          <button class="filter-chip" [class.filter-chip--active]="activeFilter() === 'Resolved'" (click)="setFilter('Resolved')">
+            RESOLVED [{{ resolvedCount() }}]
           </button>
         </div>
 
-        <!-- Resolved notice (for user view) -->
-        <div class="resolved-notice" *ngIf="!isStaff() && t.status === 'Resolved'">
-          &#10003; This complaint has been resolved by {{ t.assignedAgentName }}.
+        <div class="ticket-cards-scroll">
+          <!-- Terminal EMPTY STATE -->
+          <div *ngIf="filteredTickets().length === 0" class="empty-tickets">
+            <span class="empty-code">SYSTEM // NO COMPLAINTS FILED</span>
+            <p class="empty-msg">QUEUE EMPTY — no complaints match this filter.</p>
+            <button class="btn btn-primary btn-sm" (click)="openRaiseModal()">
+              RAISE A COMPLAINT <span aria-hidden="true">-&gt;</span>
+            </button>
+          </div>
+
+          <!-- Ticket Cards -->
+          <div
+            class="ticket-card-item"
+            *ngFor="let t of filteredTickets()"
+            [class.ticket-card-item--selected]="selectedTicket()?.id === t.id"
+            (click)="selectTicket(t)">
+
+            <div class="ticket-card-top">
+              <span class="ticket-id">{{ t.id }}</span>
+              <span class="badge" [class]="statusBadgeClass(t.status)">[{{ t.status }}]</span>
+            </div>
+
+            <h4 class="ticket-subject">{{ t.subject }}</h4>
+
+            <!-- Show complainant if staff view -->
+            <p class="ticket-user" *ngIf="isStaff()">{{ t.userName }} &bull; {{ t.userEmail }}</p>
+
+            <!-- Receiving staff indicator -->
+            <div class="receiving-staff-badge">
+              <span>RECEIVING // <strong>{{ t.assignedAgentName || 'Support Agent (CC-AGENT-09)' }}</strong></span>
+            </div>
+
+            <div class="ticket-card-bottom">
+              <span class="ticket-cat">{{ t.category }}</span>
+              <span class="priority-tag" [class]="priorityClass(t.priority)" *ngIf="t.priority">[{{ t.priority }}]</span>
+              <span class="ticket-time">{{ t.updatedAt | date: 'MMM dd, HH:mm' }}</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Message Thread -->
-      <div class="thread-messages">
-        <div
-          *ngFor="let msg of t.messages"
-          class="msg-bubble-wrap"
-          [class.msg-user]="msg.role === 'User'"
-          [class.msg-agent]="msg.role === 'CustomerCare'"
-          [class.msg-system]="msg.role === 'System'">
+      <!-- RIGHT: CONVERSATION THREAD PANEL -->
+      <div class="thread-panel" *ngIf="selectedTicket() as t">
 
-          <div class="msg-meta">
-            <span class="msg-sender">{{ msg.sender }}</span>
-            <span class="msg-time">{{ msg.timestamp | date: 'MMM dd, HH:mm' }}</span>
+        <!-- Thread Header -->
+        <div class="thread-header">
+          <div class="thread-header-top">
+            <div class="thread-title-row">
+              <span class="ticket-id-lg">{{ t.id }}</span>
+              <span class="badge" [class]="statusBadgeClass(t.status)">[{{ t.status }}]</span>
+              <span class="priority-badge" [class]="priorityClass(t.priority)" *ngIf="t.priority">[{{ t.priority }} PRIORITY]</span>
+            </div>
+            <h2 class="thread-subject">{{ t.subject }}</h2>
           </div>
-          <div class="msg-bubble">
-            <p>{{ msg.text }}</p>
+
+          <!-- Receiving / Assigned Agent Box -->
+          <div class="receiving-agent-box">
+            <div class="receiving-box-right">
+              <span class="receiving-box-label">RECEIVING CUSTOMER CARE STAFF</span>
+              <strong class="receiving-box-name">{{ t.assignedAgentName || 'Support Agent (CC-AGENT-09)' }}</strong>
+              <span class="receiving-box-email">{{ t.assignedAgentEmail || 'support@wasd.gg' }}</span>
+            </div>
+            <div class="receiving-box-meta">
+              <span class="receiving-dept">WASD 24/7 SUPPORT</span>
+              <span *ngIf="t.gameTitle" class="receiving-game">{{ t.gameTitle }}</span>
+            </div>
+          </div>
+
+          <div class="thread-meta-row">
+            <span *ngIf="isStaff()">COMPLAINANT // <strong>{{ t.userName }}</strong> &bull; {{ t.userEmail }}</span>
+            <span>CATEGORY // <strong>{{ t.category }}</strong></span>
+            <span *ngIf="t.gameTitle">GAME // <strong>{{ t.gameTitle }}</strong></span>
+          </div>
+
+          <!-- CC Staff Actions -->
+          <div class="thread-header-actions" *ngIf="isStaff()">
+            <button
+              class="btn btn-sm btn-buy-now"
+              *ngIf="t.refundRequestedAmount && t.status !== 'Resolved' && t.status !== 'Closed'"
+              (click)="issueRefundCredit(t)">
+              ISSUE {{ t.refundRequestedAmount | currency:'INR':'symbol':'1.2-2' }} REFUND
+            </button>
+            <button
+              class="btn btn-sm btn-success"
+              *ngIf="t.status !== 'Resolved' && t.status !== 'Closed'"
+              (click)="resolveTicket(t)">
+              MARK RESOLVED
+            </button>
+          </div>
+
+          <!-- Resolved notice (for user view) -->
+          <div class="resolved-notice" *ngIf="!isStaff() && t.status === 'Resolved'">
+            [RESOLVED] This complaint has been resolved by {{ t.assignedAgentName }}.
           </div>
         </div>
+
+        <!-- Message Thread -->
+        <div class="thread-messages">
+          <div
+            *ngFor="let msg of t.messages"
+            class="msg-entry"
+            [class.msg-user]="msg.role === 'User'"
+            [class.msg-agent]="msg.role === 'CustomerCare'"
+            [class.msg-system]="msg.role === 'System'">
+
+            <div class="msg-meta">
+              <span class="msg-sender">{{ msg.sender }}</span>
+              <span class="msg-time">{{ msg.timestamp | date: 'MMM dd, HH:mm' }}</span>
+            </div>
+            <div class="msg-bubble">
+              <p>{{ msg.text }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reply Box — all open tickets get a reply input -->
+        <div class="thread-reply-box" *ngIf="t.status !== 'Resolved' && t.status !== 'Closed'">
+          <textarea
+            class="form-control reply-textarea"
+            rows="3"
+            [placeholder]="isStaff() ? 'Type your response to the user...' : 'Add more details or follow up...'"
+            [ngModel]="replyText()"
+            (ngModelChange)="replyText.set($event)">
+          </textarea>
+          <div class="reply-actions">
+            <button class="btn btn-primary" [disabled]="!replyText().trim()" (click)="sendReply()">
+              {{ isStaff() ? 'SEND RESPONSE' : 'SEND MESSAGE' }} <span aria-hidden="true">-&gt;</span>
+            </button>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Reply Box — all open tickets get a reply input -->
-      <div class="thread-reply-box" *ngIf="t.status !== 'Resolved' && t.status !== 'Closed'">
-        <textarea
-          class="form-textarea reply-textarea"
-          rows="3"
-          [placeholder]="isStaff() ? 'Type your response to the user...' : 'Add more details or follow up...'"
-          [ngModel]="replyText()"
-          (ngModelChange)="replyText.set($event)">
-        </textarea>
-        <div class="reply-actions">
-          <button class="btn btn-primary" [disabled]="!replyText().trim()" (click)="sendReply()">
-            {{ isStaff() ? 'Send Response' : 'Send Message' }}
+      <!-- No ticket selected -->
+      <div class="thread-panel thread-empty" *ngIf="!selectedTicket()">
+        <div class="thread-empty-content">
+          <span class="empty-code">SYSTEM // NO THREAD SELECTED</span>
+          <p class="empty-msg">Select a complaint to view the conversation.</p>
+          <button class="btn btn-primary" (click)="openRaiseModal()">
+            RAISE NEW COMPLAINT <span aria-hidden="true">-&gt;</span>
           </button>
         </div>
       </div>
 
     </div>
-
-    <!-- No ticket selected -->
-    <div class="thread-panel thread-empty" *ngIf="!selectedTicket()">
-      <div class="thread-empty-content">
-        <div class="thread-empty-icon">&#128172;</div>
-        <p>Select a complaint to view the conversation.</p>
-        <button class="btn btn-primary" (click)="openRaiseModal()">&#43; Raise New Complaint</button>
-      </div>
-    </div>
-
   </div>
 </div>
 
@@ -241,7 +241,8 @@
 
     <div class="modal-header">
       <div>
-        <h2 class="modal-title">&#43; Raise a Support Complaint</h2>
+        <span class="modal-code">[NEW] // FILE A COMPLAINT</span>
+        <h2 class="modal-title">Raise a Support Complaint</h2>
         <p class="modal-subtitle">Your complaint will be instantly auto-assigned to an available Customer Care specialist.</p>
       </div>
       <button class="modal-close" (click)="closeRaiseModal()">&#10005;</button>
@@ -251,7 +252,7 @@
 
       <!-- Auto-assignment notice -->
       <div class="auto-assign-notice">
-        <span class="notice-icon">&#9889;</span>
+        <span class="notice-icon">[AUTO]</span>
         <div>
           <strong>Smart Auto-Assignment Active</strong><br>
           <span>Complaints are routed to the most available specialist based on category and load.</span>
@@ -322,9 +323,9 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" (click)="closeRaiseModal()">Cancel</button>
+        <button type="button" class="btn btn-secondary" (click)="closeRaiseModal()">CANCEL</button>
         <button type="submit" class="btn btn-primary" [disabled]="!newSubject().trim() || !newMessage().trim()">
-          &#10003; SUBMIT &amp; AUTO-ASSIGN TO STAFF
+          SUBMIT &amp; AUTO-ASSIGN <span aria-hidden="true">-&gt;</span>
         </button>
       </div>
     </form>

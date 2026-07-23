@@ -1,253 +1,337 @@
-<div class="container page">
+<!-- ============================================================
+     PUBLISHER STUDIO — FAULTY TERMINAL AESTHETIC
+     ============================================================ -->
+<div class="pub-page">
 
   <!-- =========================================================
-       PAGE HEADER
+       TERMINAL HERO BAND
        ========================================================= -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Publisher <span style="color:var(--color-accent)">Studio</span></h1>
-      <p class="page-subtitle">Manage your games, track revenue, and submit new titles for review.</p>
-    </div>
-    <div class="pub-stats-mini">
-      <div class="mini-stat">
-        <span class="mini-stat-value">{{ games().length }}</span>
-        <span class="mini-stat-label">Total Games</span>
-      </div>
-      <div class="mini-stat">
-        <span class="mini-stat-value">{{ totalUnitsSold | number }}</span>
-        <span class="mini-stat-label">Units Sold</span>
-      </div>
-      <div class="mini-stat">
-        <span class="mini-stat-value mini-stat-value--gold">{{ totalNet | currency }}</span>
-        <span class="mini-stat-label">Net Earnings</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       TABS
-       ========================================================= -->
-  <div class="tab-bar">
-    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'games'"   (click)="setTab('games')">My Games</button>
-    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'submit'"  (click)="setTab('submit')">Submit Game</button>
-    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'revenue'" (click)="setTab('revenue')">Revenue</button>
-  </div>
-
-  <!-- =========================================================
-       TAB: MY GAMES
-       ========================================================= -->
-  <section *ngIf="activeTab() === 'games'">
-    <div class="games-list">
-      <div class="pub-game-card" *ngFor="let game of games()">
-        <div class="pub-game-cover" [style.background]="game.coverColor">
-          <span class="pegi-badge">PEGI {{ game.pegiRating }}</span>
-        </div>
-        <div class="pub-game-body">
-          <div class="pub-game-top">
-            <div>
-              <h3 class="pub-game-title">{{ game.title }}</h3>
-              <p class="pub-game-genre">{{ game.genre }} &bull; {{ game.price | currency }}</p>
-            </div>
-            <span class="badge" [class]="statusClass(game.status)">{{ game.status }}</span>
-          </div>
-          <p class="pub-game-desc">{{ game.description }}</p>
-          <div class="pub-game-meta">
-            <span class="meta-item">
-              <span class="meta-label">Submitted</span>
-              <span>{{ game.submittedDate | date: 'dd MMM yyyy' }}</span>
-            </span>
-            <span class="meta-item">
-              <span class="meta-label">Units Sold</span>
-              <span class="font-bold">{{ game.unitsSold | number }}</span>
-            </span>
-            <span class="meta-item" *ngIf="game.status === 'Approved'">
-              <span class="meta-label">Net Earnings</span>
-              <span class="font-bold text-gold">{{ net(game) | currency }}</span>
-            </span>
-            <span class="meta-item" *ngIf="game.status === 'Rejected'">
-              <span style="color:var(--color-danger); font-size: var(--text-xs)">Review rejected. Revise and resubmit.</span>
-            </span>
-          </div>
-        </div>
+  <section class="pub-hero">
+    <app-faulty-terminal [brightness]="0.6" [timeScale]="0.5" [scanlineIntensity]="0.3" [glitchAmount]="0.6" tint="#4DA3FF"></app-faulty-terminal>
+    <div class="hero-vignette"></div>
+    <div class="hero-gridline"></div>
+    <div class="pub-hero-inner container">
+      <div class="pub-hero-eyebrow"><span>[00] // PUBLISHER STUDIO</span><span>&#8377; INR / EN-IN</span></div>
+      <h1 class="pub-hero-title">SHIP YOUR<br><span>NEXT TITLE.</span></h1>
+      <p class="pub-hero-sub">Submit games to the moderation queue, track approvals as they flow back, and monitor revenue in Indian Rupees.</p>
+      <div class="pub-hero-readout">
+        <span>TITLES</span><strong>{{ games().length }}</strong>
+        <span>PENDING</span><strong>{{ newApprovalGames.length }}</strong>
+        <span>APPROVED</span><strong>{{ approvedGames.length }}</strong>
+        <span>NET</span><strong>{{ totalNet | currency:'INR':'symbol':'1.0-0' }}</strong>
       </div>
     </div>
   </section>
 
-  <!-- =========================================================
-       TAB: SUBMIT GAME
-       ========================================================= -->
-  <section *ngIf="activeTab() === 'submit'">
-    <div class="form-card">
-      <h2 class="section-title" style="margin-bottom: var(--sp-6)">Submit New Game</h2>
+  <div class="container pub-body">
 
-      <!-- Success message -->
-      <div class="submit-success" *ngIf="submitSuccess()">
-        <span>&#10003;</span> Game submitted! It is now pending review by our moderation team.
+    <!-- =========================================================
+         TABS
+         ========================================================= -->
+    <div class="tab-bar">
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'games'"   (click)="setTab('games')">MY GAMES</button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'submit'"  (click)="setTab('submit')">SUBMIT GAME</button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'revenue'" (click)="setTab('revenue')">REVENUE</button>
+    </div>
+
+    <!-- =========================================================
+         TAB: MY GAMES — APPROVAL PIPELINE (3 sections)
+         ========================================================= -->
+    <section *ngIf="activeTab() === 'games'">
+
+      <p class="pipeline-caption">// SYNCED WITH MOD REVIEW QUEUE &nbsp;&bull;&nbsp; PUBLISHER &#8594; MOD &#8594; PUBLISHER</p>
+
+      <!-- [01] NEW APPROVAL -->
+      <div class="approval-section">
+        <div class="section-header">
+          <span class="section-code">[01] // NEW APPROVAL</span>
+          <h2 class="section-title">Awaiting Decision</h2>
+          <span class="game-count">{{ newApprovalGames.length }} in queue</span>
+        </div>
+        <p class="section-sub">Titles submitted to the mod queue, awaiting a decision.</p>
+
+        <div class="approval-list">
+          <div class="approval-row approval-row--pending" *ngFor="let game of newApprovalGames">
+            <div class="approval-cover" [style.background]="game.coverColor"></div>
+            <div class="approval-main">
+              <h3 class="approval-title">{{ game.title }}</h3>
+              <p class="approval-genre">{{ game.genre }} &bull; {{ game.price | currency:'INR' }}</p>
+              <p class="mod-note mod-note--warning">{{ modNote(game) }}</p>
+            </div>
+            <span class="tag tag-warning">[PENDING REVIEW]</span>
+          </div>
+          <div class="empty-note" *ngIf="newApprovalGames.length === 0">
+            NO TITLES AWAITING REVIEW
+          </div>
+        </div>
       </div>
 
-      <!-- Error message -->
-      <div class="submit-error" *ngIf="formError">
-        <span>&#9888;</span> {{ formError }}
+      <!-- [02] CURRENT APPROVAL -->
+      <div class="approval-section">
+        <div class="section-header">
+          <span class="section-code">[02] // CURRENT APPROVAL</span>
+          <h2 class="section-title">Latest Mod Decisions</h2>
+          <span class="game-count">{{ currentApprovalGames.length }} decisions</span>
+        </div>
+        <p class="section-sub">The most recent decisions the mod team returned on your titles.</p>
+
+        <div class="approval-list">
+          <div
+            class="approval-row"
+            [class.approval-row--approved]="game.status === 'Approved'"
+            [class.approval-row--rejected]="game.status === 'Rejected'"
+            *ngFor="let game of currentApprovalGames">
+            <div class="approval-cover" [style.background]="game.coverColor"></div>
+            <div class="approval-main">
+              <h3 class="approval-title">{{ game.title }}</h3>
+              <p class="approval-genre">{{ game.genre }} &bull; {{ game.price | currency:'INR' }}</p>
+              <p class="mod-note"
+                 [class.mod-note--success]="game.status === 'Approved'"
+                 [class.mod-note--danger]="game.status === 'Rejected'">
+                {{ modNote(game) }}
+              </p>
+              <p class="mod-comment" *ngIf="game.status === 'Rejected' && game.description">
+                MOD NOTE: {{ game.description }}
+              </p>
+            </div>
+            <span class="tag" [class]="statusClass(game.status)">
+              {{ game.status === 'Approved' ? '[APPROVED]' : '[REJECTED]' }}
+            </span>
+          </div>
+          <div class="empty-note" *ngIf="currentApprovalGames.length === 0">
+            NO DECISIONS RETURNED YET
+          </div>
+        </div>
       </div>
 
-      <form (ngSubmit)="submitGame()" #f="ngForm" *ngIf="!submitSuccess()">
+      <!-- [03] PUBLISHING HISTORY -->
+      <div class="approval-section">
+        <div class="section-header">
+          <span class="section-code">[03] // PUBLISHING HISTORY</span>
+          <h2 class="section-title">Full Track Record</h2>
+          <span class="game-count">{{ publishingHistory.length }} titles</span>
+        </div>
+        <p class="section-sub">Every title ever submitted through the pipeline.</p>
 
-        <div class="form-row-2">
+        <div class="table-wrapper">
+          <table class="pub-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Price</th>
+                <th>Submitted</th>
+                <th>Units Sold</th>
+                <th>Status</th>
+                <th>Mod Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let game of publishingHistory">
+                <td class="cell-title">{{ game.title }}</td>
+                <td>{{ game.genre }}</td>
+                <td class="cell-price">{{ game.price | currency:'INR' }}</td>
+                <td>{{ game.submittedDate | date: 'dd MMM yyyy' }}</td>
+                <td>{{ game.unitsSold | number }}</td>
+                <td><span class="tag" [class]="statusClass(game.status)">{{ game.status }}</span></td>
+                <td class="cell-mod">{{ modNote(game) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         TAB: SUBMIT GAME
+         ========================================================= -->
+    <section *ngIf="activeTab() === 'submit'">
+      <div class="form-card">
+        <div class="section-header">
+          <span class="section-code">[01] // NEW SUBMISSION</span>
+          <h2 class="section-title">Submit New Game</h2>
+        </div>
+        <p class="section-sub">Your title enters the mod review queue on submission.</p>
+
+        <!-- Success message -->
+        <div class="submit-success" *ngIf="submitSuccess()">
+          Game submitted! It is now pending review by the moderation team.
+        </div>
+
+        <!-- Error message -->
+        <div class="submit-error" *ngIf="formError">
+          {{ formError }}
+        </div>
+
+        <form (ngSubmit)="submitGame()" #f="ngForm" *ngIf="!submitSuccess()">
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pub-title">Game Title *</label>
+              <input
+                id="pub-title"
+                class="form-input"
+                type="text"
+                placeholder="e.g. Neon Drift"
+                [(ngModel)]="form.title"
+                name="title">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pub-genre">Genre *</label>
+              <select id="pub-genre" class="form-select" [(ngModel)]="form.genre" name="genre">
+                <option *ngFor="let g of genres" [value]="g">{{ g }}</option>
+              </select>
+            </div>
+          </div>
+
           <div class="form-group">
-            <label class="form-label" for="pub-title">Game Title *</label>
+            <label class="form-label" for="pub-desc">Description *</label>
+            <textarea
+              id="pub-desc"
+              class="form-textarea"
+              rows="4"
+              placeholder="Describe your game in detail..."
+              [(ngModel)]="form.description"
+              name="description">
+            </textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pub-price">Price (INR) *</label>
+              <input
+                id="pub-price"
+                class="form-input"
+                type="number"
+                min="0.99"
+                step="0.01"
+                placeholder="e.g. 19.99"
+                [(ngModel)]="form.price"
+                name="price">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pub-pegi">PEGI Rating *</label>
+              <select id="pub-pegi" class="form-select" [(ngModel)]="form.pegiRating" name="pegi">
+                <option *ngFor="let r of pegiRatings" [value]="r">PEGI {{ r }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pub-tags">Tags (comma separated)</label>
             <input
-              id="pub-title"
+              id="pub-tags"
               class="form-input"
               type="text"
-              placeholder="e.g. Neon Drift"
-              [(ngModel)]="form.title"
-              name="title">
+              placeholder="e.g. Roguelike, Co-op, Sci-Fi"
+              [(ngModel)]="form.tags"
+              name="tags">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="pub-genre">Genre *</label>
-            <select id="pub-genre" class="form-select" [(ngModel)]="form.genre" name="genre">
-              <option *ngFor="let g of genres" [value]="g">{{ g }}</option>
-            </select>
+
+          <!-- Revenue preview -->
+          <div class="revenue-preview" *ngIf="form.price && form.price > 0">
+            <span class="preview-label">REVENUE ESTIMATE PER UNIT SOLD</span>
+            <div class="revenue-preview-row">
+              <span>Gross</span><strong>{{ form.price | currency:'INR' }}</strong>
+            </div>
+            <div class="revenue-preview-row">
+              <span>Platform Fee (30%)</span>
+              <span class="text-danger">- {{ (form.price * 0.30) | currency:'INR' }}</span>
+            </div>
+            <div class="revenue-preview-row revenue-preview-row--total">
+              <span>Your Net (70%)</span>
+              <strong class="text-cyan">{{ (form.price * 0.70) | currency:'INR' }}</strong>
+            </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label class="form-label" for="pub-desc">Description *</label>
-          <textarea
-            id="pub-desc"
-            class="form-textarea"
-            rows="4"
-            placeholder="Describe your game in detail..."
-            [(ngModel)]="form.description"
-            name="description">
-          </textarea>
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" for="pub-price">Price (INR) *</label>
-            <input
-              id="pub-price"
-              class="form-input"
-              type="number"
-              min="0.99"
-              step="0.01"
-              placeholder="e.g. 19.99"
-              [(ngModel)]="form.price"
-              name="price">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit for Review <span aria-hidden="true">-&gt;</span></button>
+            <button type="button" class="btn btn-secondary" (click)="setTab('games')">Cancel</button>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="pub-pegi">PEGI Rating *</label>
-            <select id="pub-pegi" class="form-select" [(ngModel)]="form.pegiRating" name="pegi">
-              <option *ngFor="let r of pegiRatings" [value]="r">PEGI {{ r }}</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="form-group">
-          <label class="form-label" for="pub-tags">Tags (comma separated)</label>
-          <input
-            id="pub-tags"
-            class="form-input"
-            type="text"
-            placeholder="e.g. Roguelike, Co-op, Sci-Fi"
-            [(ngModel)]="form.tags"
-            name="tags">
-        </div>
-
-        <!-- Revenue preview -->
-        <div class="revenue-preview" *ngIf="form.price && form.price > 0">
-          <span class="meta-label">Revenue estimate per unit sold:</span>
-          <div class="revenue-preview-row">
-            <span>Gross</span><strong>{{ form.price | currency }}</strong>
-          </div>
-          <div class="revenue-preview-row">
-            <span>Platform Fee (30%)</span>
-            <span style="color:var(--color-danger)">- {{ (form.price * 0.30) | currency }}</span>
-          </div>
-          <div class="revenue-preview-row revenue-preview-row--total">
-            <span>Your Net (70%)</span>
-            <strong style="color:var(--color-accent-gold)">{{ (form.price * 0.70) | currency }}</strong>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Submit for Review</button>
-          <button type="button" class="btn btn-secondary" (click)="setTab('games')">Cancel</button>
-        </div>
-
-      </form>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       TAB: REVENUE
-       ========================================================= -->
-  <section *ngIf="activeTab() === 'revenue'">
-
-    <!-- Summary cards -->
-    <div class="revenue-stats">
-      <div class="rev-stat-card">
-        <span class="rev-stat-label">Total Gross</span>
-        <span class="rev-stat-value">{{ totalGross | currency }}</span>
+        </form>
       </div>
-      <div class="rev-stat-card">
-        <span class="rev-stat-label">Platform Fee (30%)</span>
-        <span class="rev-stat-value" style="color:var(--color-danger)">{{ totalFee | currency }}</span>
-      </div>
-      <div class="rev-stat-card rev-stat-card--highlight">
-        <span class="rev-stat-label">Your Net Earnings (70%)</span>
-        <span class="rev-stat-value" style="color:var(--color-accent-gold)">{{ totalNet | currency }}</span>
-      </div>
-      <div class="rev-stat-card">
-        <span class="rev-stat-label">Total Units Sold</span>
-        <span class="rev-stat-value">{{ totalUnitsSold | number }}</span>
-      </div>
-    </div>
+    </section>
 
-    <!-- Revenue table -->
-    <div class="table-wrapper" style="margin-top: var(--sp-6)">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Game</th>
-            <th>Price</th>
-            <th>Units Sold</th>
-            <th>Gross Revenue</th>
-            <th>Platform Fee (30%)</th>
-            <th>Your Net (70%)</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let game of games()">
-            <td>
-              <div class="list-game-cell">
-                <div class="list-cover" [style.background]="game.coverColor"></div>
-                <span class="font-bold text-sm">{{ game.title }}</span>
-              </div>
-            </td>
-            <td class="font-bold">{{ game.price | currency }}</td>
-            <td>{{ game.unitsSold | number }}</td>
-            <td class="font-bold">{{ gross(game) | currency }}</td>
-            <td style="color:var(--color-danger)">{{ fee(game) | currency }}</td>
-            <td class="font-bold text-gold">{{ net(game) | currency }}</td>
-            <td><span class="badge" [class]="statusClass(game.status)">{{ game.status }}</span></td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr class="totals-row">
-            <td colspan="2"><strong>TOTALS</strong></td>
-            <td><strong>{{ totalUnitsSold | number }}</strong></td>
-            <td><strong>{{ totalGross | currency }}</strong></td>
-            <td style="color:var(--color-danger)"><strong>{{ totalFee | currency }}</strong></td>
-            <td style="color:var(--color-accent-gold)"><strong>{{ totalNet | currency }}</strong></td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+    <!-- =========================================================
+         TAB: REVENUE
+         ========================================================= -->
+    <section *ngIf="activeTab() === 'revenue'">
 
-  </section>
+      <div class="section-header">
+        <span class="section-code">[01] // EARNINGS READOUT</span>
+        <h2 class="section-title">Revenue</h2>
+      </div>
 
+      <!-- Summary cards -->
+      <div class="revenue-stats">
+        <div class="rev-stat-card">
+          <div class="rev-rule"></div>
+          <span class="rev-stat-label">Total Gross</span>
+          <span class="rev-stat-value">{{ totalGross | currency:'INR' }}</span>
+        </div>
+        <div class="rev-stat-card">
+          <div class="rev-rule"></div>
+          <span class="rev-stat-label">Platform Fee ({{ platformFee * 100 | number:'1.0-0' }}%)</span>
+          <span class="rev-stat-value text-danger">{{ totalFee | currency:'INR' }}</span>
+        </div>
+        <div class="rev-stat-card rev-stat-card--highlight">
+          <div class="rev-rule"></div>
+          <span class="rev-stat-label">Your Net Earnings ({{ publisherPct * 100 | number:'1.0-0' }}%)</span>
+          <span class="rev-stat-value text-cyan">{{ totalNet | currency:'INR' }}</span>
+        </div>
+        <div class="rev-stat-card">
+          <div class="rev-rule"></div>
+          <span class="rev-stat-label">Total Units Sold</span>
+          <span class="rev-stat-value">{{ totalUnitsSold | number }}</span>
+        </div>
+      </div>
+
+      <!-- Revenue table -->
+      <div class="table-wrapper">
+        <table class="pub-table">
+          <thead>
+            <tr>
+              <th>Game</th>
+              <th>Price</th>
+              <th>Units Sold</th>
+              <th>Gross Revenue</th>
+              <th>Platform Fee (30%)</th>
+              <th>Your Net (70%)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let game of games()">
+              <td class="cell-title">
+                <div class="list-game-cell">
+                  <div class="list-cover" [style.background]="game.coverColor"></div>
+                  <span>{{ game.title }}</span>
+                </div>
+              </td>
+              <td class="cell-price">{{ game.price | currency:'INR' }}</td>
+              <td>{{ game.unitsSold | number }}</td>
+              <td class="cell-price">{{ gross(game) | currency:'INR' }}</td>
+              <td class="text-danger">{{ fee(game) | currency:'INR' }}</td>
+              <td class="cell-price text-cyan">{{ net(game) | currency:'INR' }}</td>
+              <td><span class="tag" [class]="statusClass(game.status)">{{ game.status }}</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="totals-row">
+              <td colspan="2"><strong>TOTALS</strong></td>
+              <td><strong>{{ totalUnitsSold | number }}</strong></td>
+              <td><strong>{{ totalGross | currency:'INR' }}</strong></td>
+              <td class="text-danger"><strong>{{ totalFee | currency:'INR' }}</strong></td>
+              <td class="text-cyan"><strong>{{ totalNet | currency:'INR' }}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+    </section>
+
+  </div>
 </div>

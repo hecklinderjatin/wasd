@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -86,6 +87,33 @@ public class AdminController : ControllerBase
         await _userManager.UpdateAsync(user);
 
         return Ok(new { message = $"User {user.Email} status set to {(user.IsActive ? "Active" : "Locked")}." });
+    }
+
+    [HttpDelete("users/{id}")]
+    public async Task<IActionResult> DeleteUser(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null) return NotFound(new { message = "User not found." });
+
+        var callerId = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+        if (callerId == id)
+        {
+            return BadRequest(new { message = "You cannot delete your own admin account." });
+        }
+
+        // Clean up related data owned by this user
+        _context.UserGames.RemoveRange(_context.UserGames.Where(ug => ug.UserId == id));
+        _context.GameReviews.RemoveRange(_context.GameReviews.Where(r => r.UserId == id));
+        _context.SupportTickets.RemoveRange(_context.SupportTickets.Where(t => t.UserId == id));
+        await _context.SaveChangesAsync();
+
+        var result = await _userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
+        }
+
+        return Ok(new { message = $"User {user.Email} has been permanently deleted." });
     }
 
     [HttpGet("metrics")]
